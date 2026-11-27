@@ -20,3 +20,11 @@ def test_two_albums_asked_compare_question():
 def test_two_albums_winner_is_ranked_first(winner, expected):
     choices = {frozenset((1, 2)): winner}
     assert next_step([1, 2], choices) == ("done", expected)
+
+def test_three_albums_requests_comparison():
+    statement, a, b = next_step([1, 2, 3], {})
+    assert statement == "compare"
+    assert a in [1, 2, 3]
+    assert b in [1, 2, 3]
+    assert a != b
+

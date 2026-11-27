@@ -21,12 +21,14 @@ def test_two_albums_winner_is_ranked_first(winner, expected):
     choices = {frozenset((1, 2)): winner}
     assert next_step([1, 2], choices) == ("done", expected)
 
+
 def test_three_albums_requests_comparison():
     statement, a, b = next_step([1, 2, 3], {})
     assert statement == "compare"
     assert a in [1, 2, 3]
     assert b in [1, 2, 3]
     assert a != b
+
 
 def test_three_albums_completes_ranking_after_first_comparison():
     choices = {frozenset((1, 2)): 1}
@@ -37,6 +39,3 @@ def test_three_albums_completes_ranking_after_first_comparison():
     assert 3 in {a, b}
     assert {a, b}.issubset({1, 2, 3})
     assert a != b
-    
-
-

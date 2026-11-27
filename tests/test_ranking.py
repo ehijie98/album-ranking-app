@@ -32,8 +32,8 @@ def test_three_albums_completes_ranking_after_first_comparison():
     choices = {frozenset((1, 2)): 1}
     result = next_step([1, 2, 3], choices)
     print("Actual result: ", result)
-    statement, a, b = next_step([1, 2, 3], choices)
-    assert statement == "compare"
+    assert result[0] == "compare"
+    _, a, b = result
     assert 3 in {a, b}
     assert {a, b}.issubset({1, 2, 3})
     assert a != b

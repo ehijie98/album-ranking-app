@@ -226,3 +226,8 @@ def test_inconsistent_answers_still_finish_with_every_album_once(seed):
         _, a, b = step
         choices[frozenset((a, b))] = rng.choice((a, b))
     pytest.fail("did not finish within the worst case number of questions")
+
+
+def test_duplicate_album_ids_are_rejected():
+    with pytest.raises(ValueError):
+        next_step([1, 2, 2], {})

@@ -1,5 +1,6 @@
 import pytest
 import itertools
+import random
 from ranking import next_step
 
 
@@ -116,3 +117,14 @@ def test_recovers_every_ordering_of_five():  # simulate complete ranking of 120 
     for true_order in itertools.permutations(ids):
         ranking, _ = simulate(ids, list(true_order))
         assert ranking == list(true_order)
+
+def test_recovers_ranking_regardless_of_input_order():
+    rng = random.Random(10)  # seed assigned for consistent replication of test
+    for _ in range(25):
+        ids = list(range(12)) 
+        true_order = ids[:]
+        rng.shuffle(true_order)
+        input_order = ids[:]
+        rng.shuffle(input_order)
+        ranking, _ = simulate(input_order, true_order)
+        assert ranking == true_order

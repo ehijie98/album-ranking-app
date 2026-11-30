@@ -182,3 +182,16 @@ def test_same_log_gives_same_next_step():
     first = next_step([1, 2, 3, 4], choices)
     second = next_step([1, 2, 3, 4], choices)
     assert first == second
+
+
+def test_replaying_any_prefix_of_the_log_gives_the_same_question():
+    ids = list(range(1, 11))
+    true_order = ids[:]
+    random.Random(7).shuffle(true_order)
+    _, log = simulate(ids, true_order)
+
+    for k in range(len(log)):
+        prefix = {frozenset((a, b)): w for a, b, w in log[:k]}
+        statement, a, b = next_step(ids, prefix)
+        assert statement == "compare"
+        assert {a, b} == {log[k][0], log[k][1]}

@@ -4,10 +4,19 @@ import random
 from ranking import next_step
 
 
-# helper function to simulate algorithm ranking logic
+# --------------helper functions --------------
+def max_comparisons(n: int) -> int:
+    """Worst case number of questions for binary insertion of n albums.
+
+    Inserting into a ranked list of size k takes at most
+    ceil(log2(k + 1)) comparisons, which equals k.bit_length().
+    """
+    return sum(k.bit_length() for k in range(1, n))
+
 def simulate(album_ids, true_order):
     """Simulates algorithm logic where (ranking, log) is returned, where log is
-    a list of all previously recorded choices and ranking should equal true order (best first)"""
+    a list of all previously recorded choices and ranking should equal true order (best first)
+    """
 
     position = {album: i for i, album in enumerate(true_order)}
     choices = {}
@@ -18,7 +27,9 @@ def simulate(album_ids, true_order):
             return step[1], log
         _, a, b = step
         pair = frozenset((a, b))
-        assert pair not in choices, "asked a question that was previously answered and present in choices"
+        assert pair not in choices, (
+            "asked a question that was previously answered and present in choices"
+        )
         winner = a if position[a] < position[b] else b
         choices[pair] = winner
         log.append((a, b, winner))
@@ -112,16 +123,18 @@ def test_four_album_completes_ranking_from_previous_choices():
 
     assert result == ("done", [3, 1, 4, 2])
 
+
 def test_recovers_every_ordering_of_five():  # simulate complete ranking of 120 different possible combinations
     ids = [1, 2, 3, 4, 5]
     for true_order in itertools.permutations(ids):
         ranking, _ = simulate(ids, list(true_order))
         assert ranking == list(true_order)
 
+
 def test_recovers_ranking_regardless_of_input_order():
     rng = random.Random(10)  # seed assigned for consistent replication of test
     for _ in range(25):
-        ids = list(range(12)) 
+        ids = list(range(12))
         true_order = ids[:]
         rng.shuffle(true_order)
         input_order = ids[:]

@@ -4,7 +4,7 @@ import random
 from ranking import next_step
 
 
-# --------------helper functions--------------
+# -------------- helper functions --------------
 
 
 def max_comparisons(n: int) -> int:
@@ -38,7 +38,7 @@ def simulate(album_ids, true_order):
         log.append((a, b, winner))
 
 
-# --------------tiny inputs--------------
+# -------------- tiny inputs --------------
 
 
 def test_empty_list_resolves_immediately():
@@ -61,7 +61,7 @@ def test_two_albums_winner_is_ranked_first(winner, expected):
     assert next_step([1, 2], choices) == ("done", expected)
 
 
-# --------------correctness checks--------------
+# -------------- correctness checks --------------
 def test_three_albums_requests_comparison():
     statement, a, b = next_step([1, 2, 3], {})
     assert statement == "compare"
@@ -149,7 +149,7 @@ def test_recovers_ranking_regardless_of_input_order():
         assert ranking == true_order
 
 
-# --------------efficiency checks--------------
+# -------------- efficiency checks --------------
 
 
 @pytest.mark.parametrize("n", range(2, 21))
@@ -174,7 +174,7 @@ def test_never_asks_the_same_pair_twice(n):
     assert len(pairs) == len(set(pairs))
 
 
-# ---------- replay properties (these make undo and resume safe) ----------
+# -------------- replay properties (these make undo and resume safe) --------------
 
 
 def test_same_log_gives_same_next_step():
@@ -207,3 +207,22 @@ def test_inputs_are_not_mutated():
 
     assert ids == ids_copy
     assert choices == choices_copy
+
+
+# -------------- robustness --------------
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_inconsistent_answers_still_finish_with_every_album_once(seed):
+    """Random answers must still end, real taste among users is not transient"""
+    rng = random.Random(seed)
+    ids = list(range(1, 11))
+    choices = {}
+    for _ in range(max_comparisons(len(ids)) + 1):
+        step = next_step(ids, choices)
+        if step[0] == "done":
+            assert sorted(step[1]) == ids
+            return
+        _, a, b = step
+        choices[frozenset((a, b))] = rng.choice((a, b))
+    pytest.fail("did not finish within the worst case number of questions")

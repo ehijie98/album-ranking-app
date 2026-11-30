@@ -1,6 +1,6 @@
 def next_step(album_ids: list[int], choices: dict[frozenset[int], int]) -> tuple:
 
-    if len(album_ids) in (2, 3):
+    if len(album_ids) in (2, 3, 4):
         ranking = []
         first, second = (album_ids[0], album_ids[1])
         winner = choices.get(frozenset((first, second)))

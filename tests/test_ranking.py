@@ -195,3 +195,15 @@ def test_replaying_any_prefix_of_the_log_gives_the_same_question():
         statement, a, b = next_step(ids, prefix)
         assert statement == "compare"
         assert {a, b} == {log[k][0], log[k][1]}
+
+
+def test_inputs_are_not_mutated():
+    ids = [3, 1, 2]
+    choices = {frozenset((3, 1)): 3}
+
+    ids_copy, choices_copy = ids[:], dict(choices)
+
+    next_step(ids, choices)
+
+    assert ids == ids_copy
+    assert choices == choices_copy

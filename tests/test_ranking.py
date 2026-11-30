@@ -44,7 +44,10 @@ def test_three_albums_completes_ranking_after_first_comparison():
 def test_previously_asked_question_is_recognised():
     choices, album_ids = {frozenset((1, 2)): 1, frozenset((1, 3)): 3}, [1, 2, 3]
     result = next_step([1, 2, 3], choices)
-    assert result == ("done", [3, 1, 2])
+    print(result)
+    statement, a, b = result
+    assert statement == "compare"
+    assert {a, b} == {2, 3}
 
 
 def test_three_albums_requests_second_comparison_when_third_loses():

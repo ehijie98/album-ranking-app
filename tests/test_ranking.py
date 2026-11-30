@@ -241,3 +241,18 @@ def test_winner_must_be_one_of_pair():
     choices = {frozenset((1, 2)): 99}
     with pytest.raises(ValueError):
         next_step([1, 2], choices)
+
+
+def test_unneeded_extra_choices_are_ignored():
+    ids = [1, 2, 3]
+
+    needed = {
+        frozenset((1, 2)): 1
+    }
+
+    with_extra = {
+        **needed,
+        frozenset((5, 6)): 5
+    }
+
+    assert next_step(ids, needed) == next_step(ids, with_extra)

@@ -141,3 +141,14 @@ def test_recovers_ranking_regardless_of_input_order():
         rng.shuffle(input_order)
         ranking, _ = simulate(input_order, true_order)
         assert ranking == true_order
+
+@pytest.mark.parametrize("n", range(2, 21))
+def test_question_count_stays_within_bound(n):
+    ids = list(range(n))
+    rng = random.Random(n)
+    shuffled = ids[:]
+    rng.shuffle(shuffled)
+
+    for true_order in (shuffled, ids, list(reversed(ids))):
+        _, log = simulate(ids, true_order)
+        assert len(log) <= max_comparisons(n)

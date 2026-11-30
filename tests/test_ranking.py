@@ -45,3 +45,11 @@ def test_previously_asked_question_is_recognised():
     choices, album_ids = {frozenset((1, 2)): 1, frozenset((1, 3)): 3}, [1, 2, 3]
     result = next_step([1, 2, 3], choices)
     assert result == ("done", [3, 1, 2])
+
+
+def test_three_albums_requests_second_comparison_when_third_loses():
+    choices, album_ids = {frozenset((1, 2)): 1, frozenset((1, 3)): 1}, [1, 2, 3]
+    result = next_step(album_ids, choices)
+    assert result[0] == "compare"
+    _, a, b = result
+    assert {a, b} == {2, 3}

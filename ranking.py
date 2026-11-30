@@ -30,5 +30,8 @@ def next_step(album_ids: list[int], choices: dict[frozenset[int], int]) -> tuple
                 if third_winner == third:
                     ranking.insert(1, third)
                     return ("done", ranking)
+                elif third_winner == prev_loser:
+                    ranking.append(third)
+                    return ("done", ranking)
                 return ("compare", prev_loser, third)
     return ("done", album_ids)

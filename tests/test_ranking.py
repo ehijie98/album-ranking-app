@@ -64,3 +64,9 @@ def test_third_album_is_inserted_last():
     choices = {frozenset((1, 2)): 1, frozenset((1, 3)): 1, frozenset((2, 3)): 2}
 
     assert next_step([1, 2, 3], choices) == ("done", [1, 2, 3])
+
+def test_four_album_initally_requires_comparison():
+    result = next_step([1, 2, 3, 4], {})
+    assert result[0] == "compare"
+    _, a, b = result
+    assert {a, b} == {1, 2}

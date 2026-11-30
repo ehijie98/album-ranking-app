@@ -231,3 +231,8 @@ def test_inconsistent_answers_still_finish_with_every_album_once(seed):
 def test_duplicate_album_ids_are_rejected():
     with pytest.raises(ValueError):
         next_step([1, 2, 2], {})
+
+def test_winner_must_be_one_of_pair():
+    choices = {frozenset((1, 2)): 99}
+    with pytest.raises(ValueError):
+        next_step([1, 2], choices)

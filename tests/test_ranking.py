@@ -1,4 +1,5 @@
 import pytest
+import itertools
 from ranking import next_step
 
 
@@ -109,3 +110,9 @@ def test_four_album_completes_ranking_from_previous_choices():
     result = next_step(album_ids, choices)
 
     assert result == ("done", [3, 1, 4, 2])
+
+def test_recovers_every_ordering_of_five():  # simulate complete ranking of 120 different possible combinations
+    ids = [1, 2, 3, 4, 5]
+    for true_order in itertools.permutations(ids):
+        ranking, _ = simulate(ids, list(true_order))
+        assert ranking == list(true_order)

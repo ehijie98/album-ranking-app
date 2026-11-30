@@ -1,4 +1,12 @@
 def next_step(album_ids: list[int], choices: dict[frozenset[int], int]) -> tuple:
+    """
+    Replay recorded comparisons to rank albums using binary insertion.
+
+    Returns ("compare", album_a, album_b) when a choice is required,
+    or ("done", ranked_ids) when all albums have been ranked.
+
+    Does not mutate the supplied albums or choices.
+    """
 
     if len(album_ids) != len(set(album_ids)):
         raise ValueError("album_ids must be unique")

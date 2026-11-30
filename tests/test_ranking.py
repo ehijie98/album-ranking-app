@@ -2,6 +2,26 @@ import pytest
 from ranking import next_step
 
 
+# helper function to simulate algorithm ranking logic
+def simulate(album_ids, true_order):
+    """Simulates algorithm logic where (ranking, log) is returned, where log is
+    a list of all previously recorded choices and ranking should equal true order (best first)"""
+
+    position = {album: i for i, album in enumerate(true_order)}
+    choices = {}
+    log = []
+    while True:
+        step = next_step(album_ids, choices)
+        if step[0] == "done":
+            return step[1], log
+        _, a, b = step
+        pair = frozenset((a, b))
+        assert pair not in choices, "asked a question that was previously answered and present in choices"
+        winner = a if position[a] < position[b] else b
+        choices[pair] = winner
+        log.append((a, b, winner))
+
+
 def test_empty_list_resolves_immediately():
     assert next_step([], {}) == ("done", [])
 

@@ -4,7 +4,9 @@ import random
 from ranking import next_step
 
 
-# --------------helper functions --------------
+# --------------helper functions--------------
+
+
 def max_comparisons(n: int) -> int:
     """Worst case number of questions for binary insertion of n albums.
 
@@ -12,6 +14,7 @@ def max_comparisons(n: int) -> int:
     ceil(log2(k + 1)) comparisons, which equals k.bit_length().
     """
     return sum(k.bit_length() for k in range(1, n))
+
 
 def simulate(album_ids, true_order):
     """Simulates algorithm logic where (ranking, log) is returned, where log is
@@ -124,6 +127,9 @@ def test_four_album_completes_ranking_from_previous_choices():
     assert result == ("done", [3, 1, 4, 2])
 
 
+# --------------correctness checks--------------
+
+
 def test_recovers_every_ordering_of_five():  # simulate complete ranking of 120 different possible combinations
     ids = [1, 2, 3, 4, 5]
     for true_order in itertools.permutations(ids):
@@ -142,6 +148,10 @@ def test_recovers_ranking_regardless_of_input_order():
         ranking, _ = simulate(input_order, true_order)
         assert ranking == true_order
 
+
+# --------------efficiency checks--------------
+
+
 @pytest.mark.parametrize("n", range(2, 21))
 def test_question_count_stays_within_bound(n):
     ids = list(range(n))
@@ -152,3 +162,12 @@ def test_question_count_stays_within_bound(n):
     for true_order in (shuffled, ids, list(reversed(ids))):
         _, log = simulate(ids, true_order)
         assert len(log) <= max_comparisons(n)
+
+@pytest.mark.parametrize("n", range(4, 16))
+def test_never_asks_the_same_pair_twice(n):
+    ids = list(range(n))
+    true_order = ids[:]
+    random.Random(1).shuffle(true_order)
+    _, log = simulate(ids, true_order)
+    pairs = [frozenset((a, b)) for a, b, _ in log]
+    assert len(pairs) == len(set(pairs))

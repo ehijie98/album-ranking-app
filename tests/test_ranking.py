@@ -224,13 +224,19 @@ def test_inconsistent_answers_still_finish_with_every_album_once(seed):
             assert sorted(step[1]) == ids
             return
         _, a, b = step
-        choices[frozenset((a, b))] = rng.choice((a, b))
+        pair = frozenset((a, b))
+
+        assert pair not in choices, "repeated comparison unnecessarily requested"
+
+        choices[pair] = rng.choice((a, b))
+
     pytest.fail("did not finish within the worst case number of questions")
 
 
 def test_duplicate_album_ids_are_rejected():
     with pytest.raises(ValueError):
         next_step([1, 2, 2], {})
+
 
 def test_winner_must_be_one_of_pair():
     choices = {frozenset((1, 2)): 99}

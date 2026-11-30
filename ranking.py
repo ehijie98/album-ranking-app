@@ -18,7 +18,8 @@ def next_step(album_ids: list[int], choices: dict[frozenset[int], int]) -> tuple
                 hi = mid  # album beats other so ranks above it
             elif winner == other:
                 lo = mid + 1  # other beats album, so album ranks below it
-            else: 
+            else:
                 raise ValueError("winner must be one of the compared albums")
+
         ranking.insert(lo, album)
     return ("done", ranking)

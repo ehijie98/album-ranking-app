@@ -82,8 +82,7 @@ def test_three_albums_compares_third_album_after_first_comparison():
 
 def test_previously_asked_question_is_recognised():
     choices, album_ids = {frozenset((1, 2)): 1, frozenset((1, 3)): 3}, [1, 2, 3]
-    result = next_step([1, 2, 3], choices)
-    print(result)
+    result = next_step(album_ids, choices)
     statement, a, b = result
     assert statement == "compare"
     assert {a, b} == {2, 3}
@@ -214,7 +213,7 @@ def test_inputs_are_not_mutated():
 
 @pytest.mark.parametrize("seed", range(20))
 def test_inconsistent_answers_still_finish_with_every_album_once(seed):
-    """Random answers must still end, real taste among users is not transient"""
+    """Random answers must still end, real taste among users is not transitive"""
     rng = random.Random(seed)
     ids = list(range(1, 11))
     choices = {}

@@ -58,3 +58,9 @@ def test_three_albums_requests_second_comparison_when_third_loses():
 def test_third_album_is_inserted_in_middle():
     choices = {frozenset((1, 2)): 1, frozenset((1, 3)): 1, frozenset((2, 3)): 3}
     assert next_step([1, 2, 3], choices) == ("done", [1, 3, 2])
+
+
+def test_third_album_is_inserted_last():
+    choices = {frozenset((1, 2)): 1, frozenset((1, 3)): 1, frozenset((2, 3)): 2}
+
+    assert next_step([1, 2, 3], choices) == ("done", [1, 2, 3])

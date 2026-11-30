@@ -65,11 +65,27 @@ def test_third_album_is_inserted_in_middle():
 
 def test_third_album_is_inserted_last():
     choices = {frozenset((1, 2)): 1, frozenset((1, 3)): 1, frozenset((2, 3)): 2}
-
     assert next_step([1, 2, 3], choices) == ("done", [1, 2, 3])
+
 
 def test_four_album_initally_requires_comparison():
     result = next_step([1, 2, 3, 4], {})
     assert result[0] == "compare"
     _, a, b = result
     assert {a, b} == {1, 2}
+
+
+def test_four_album_completes_ranking_from_previous_choices():
+    album_ids = [1, 2, 3, 4]
+
+    choices = {
+        frozenset((1, 2)): 1,
+        frozenset((2, 3)): 3,
+        frozenset((1, 3)): 3,
+        frozenset((2, 4)): 4,
+        frozenset((1, 4)): 1,
+    }
+
+    result = next_step(album_ids, choices)
+
+    assert result == ("done", [3, 1, 4, 2])

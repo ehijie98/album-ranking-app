@@ -38,6 +38,9 @@ def simulate(album_ids, true_order):
         log.append((a, b, winner))
 
 
+# --------------tiny inputs--------------
+
+
 def test_empty_list_resolves_immediately():
     assert next_step([], {}) == ("done", [])
 
@@ -58,6 +61,7 @@ def test_two_albums_winner_is_ranked_first(winner, expected):
     assert next_step([1, 2], choices) == ("done", expected)
 
 
+# --------------correctness checks--------------
 def test_three_albums_requests_comparison():
     statement, a, b = next_step([1, 2, 3], {})
     assert statement == "compare"
@@ -66,10 +70,9 @@ def test_three_albums_requests_comparison():
     assert a != b
 
 
-def test_three_albums_completes_ranking_after_first_comparison():
+def test_three_albums_compares_third_album_after_first_comparison():
     choices = {frozenset((1, 2)): 1}
     result = next_step([1, 2, 3], choices)
-    print("Actual result: ", result)
     assert result[0] == "compare"
     _, a, b = result
     assert 3 in {a, b}
@@ -127,9 +130,6 @@ def test_four_album_completes_ranking_from_previous_choices():
     assert result == ("done", [3, 1, 4, 2])
 
 
-# --------------correctness checks--------------
-
-
 def test_recovers_every_ordering_of_five():  # simulate complete ranking of 120 different possible combinations
     ids = [1, 2, 3, 4, 5]
     for true_order in itertools.permutations(ids):
@@ -163,6 +163,7 @@ def test_question_count_stays_within_bound(n):
         _, log = simulate(ids, true_order)
         assert len(log) <= max_comparisons(n)
 
+
 @pytest.mark.parametrize("n", range(4, 16))
 def test_never_asks_the_same_pair_twice(n):
     ids = list(range(n))
@@ -171,3 +172,13 @@ def test_never_asks_the_same_pair_twice(n):
     _, log = simulate(ids, true_order)
     pairs = [frozenset((a, b)) for a, b, _ in log]
     assert len(pairs) == len(set(pairs))
+
+
+# ---------- replay properties (these make undo and resume safe) ----------
+
+
+def test_same_log_gives_same_next_step():
+    choices = {frozenset((1, 2)): 2}
+    first = next_step([1, 2, 3, 4], choices)
+    second = next_step([1, 2, 3, 4], choices)
+    assert first == second

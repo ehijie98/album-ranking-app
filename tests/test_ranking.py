@@ -246,13 +246,8 @@ def test_winner_must_be_one_of_pair():
 def test_unneeded_extra_choices_are_ignored():
     ids = [1, 2, 3]
 
-    needed = {
-        frozenset((1, 2)): 1
-    }
+    needed = {frozenset((1, 2)): 1}
 
-    with_extra = {
-        **needed,
-        frozenset((5, 6)): 5
-    }
+    with_extra = {**needed, frozenset((5, 6)): 5}
 
     assert next_step(ids, needed) == next_step(ids, with_extra)

@@ -69,7 +69,7 @@ async def test_ranking_endpoint_requests_first_comparison():
     payload = {"album_ids": [1, 2], "choices": []}
 
     async with make_client() as client:
-        response = await client.post("/rankings/next", json=payload)
+        response = await client.post("/ranking/next", json=payload)
 
     assert response.status_code == 200
     assert response.json() == {"status": "compare", "album_a": 2, "album_b": 1}

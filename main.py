@@ -1,9 +1,16 @@
 from fastapi import FastAPI
 from httpx import AsyncClient
+from pydantic import BaseModel
+from ranking import next_step
 
 import musicbrainz
 
 app = FastAPI()
+
+
+class RankingRequest(BaseModel):
+    album_ids: list[int]
+    choices: list[dict]
 
 
 @app.get("/health")
@@ -23,3 +30,11 @@ async def get_artist_albums_endpoint(artist_id: str):
     async with AsyncClient() as client:
         albums = await musicbrainz.get_artist_albums(artist_id, client)
     return albums
+
+
+@app.post("/ranking/next")
+async def post_ranking_comparison(request: RankingRequest):
+    album_ids, choices = request.album_ids, {}
+    result = next_step(album_ids, choices)
+    status, album_a, album_b = result
+    return {"status": status, "album_a": album_a, "album_b": album_b}

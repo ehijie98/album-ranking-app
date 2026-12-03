@@ -15,5 +15,4 @@ def return_health():
 async def search_artists_endpoint(name: str):
     async with AsyncClient() as client:
         artists = await musicbrainz.search_artists(name, client)
-
     return artists

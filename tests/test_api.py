@@ -1,6 +1,7 @@
 import pytest
 from httpx import ASGITransport, AsyncClient
 import musicbrainz
+from ranking import next_step
 
 from main import app
 
@@ -53,10 +54,22 @@ async def test_artist_album_search_returns_valid_albums(monkeypatch):
 
     async with make_client() as client:
         response = await client.get("/artists/artist-1/albums")
-        
+
     assert response.status_code == 200
     assert response.json() == [
         {"id": "album-1", "title": "Pablo Honey", "release_date": "1993-02-22"},
         {"id": "album-2", "title": "The Bends", "release_date": "1995-03-13"},
         {"id": "album-3", "title": "Ok Computer", "release_date": "1997-05-28"},
     ]
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_requests_first_comparison():
+
+    payload = {"album_ids": [1, 2], "choices": []}
+
+    async with make_client() as client:
+        response = await client.post("/rankings/next", json=payload)
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "compare", "album_a": 2, "album_b": 1}

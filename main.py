@@ -17,6 +17,7 @@ async def search_artists_endpoint(name: str):
         artists = await musicbrainz.search_artists(name, client)
     return artists
 
+
 @app.get("/artists/{artist_id}/albums")
 async def get_artist_albums_endpoint(artist_id: str):
     async with AsyncClient() as client:

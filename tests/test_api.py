@@ -53,7 +53,7 @@ async def test_artist_album_search_returns_valid_albums(monkeypatch):
 
     async with make_client() as client:
         response = await client.get("/artists/artist-1/albums")
-
+        
     assert response.status_code == 200
     assert response.json() == [
         {"id": "album-1", "title": "Pablo Honey", "release_date": "1993-02-22"},

@@ -9,8 +9,9 @@ app = FastAPI()
 
 
 class RankingRequest(BaseModel):
-    album_ids: list[int]
+    album_ids: list[str]
     choices: list[dict]
+
 
 
 @app.get("/health")

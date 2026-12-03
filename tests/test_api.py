@@ -66,10 +66,12 @@ async def test_artist_album_search_returns_valid_albums(monkeypatch):
 @pytest.mark.asyncio
 async def test_ranking_endpoint_requests_first_comparison():
 
-    payload = {"album_ids": [1, 2], "choices": []}
+    payload = {"album_ids": ["album-1", "album-2"], "choices": []}
+
 
     async with make_client() as client:
         response = await client.post("/ranking/next", json=payload)
 
     assert response.status_code == 200
-    assert response.json() == {"status": "compare", "album_a": 2, "album_b": 1}
+    assert response.json() == {"status": "compare", "album_a": "album-2", "album_b": "album-1"}
+

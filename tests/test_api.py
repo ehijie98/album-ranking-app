@@ -23,7 +23,7 @@ async def test_health_endpoint_returns_success():
 @pytest.mark.asyncio
 async def test_artist_search_returns_matching_artists(monkeypatch):
 
-    async def fake_search_artists(name, client):
+    async def fake_search_artists(name: str, client: AsyncClient) -> list[dict]:
         assert name == "Radiohead"
         return [{"id": "artist-1", "name": "Radiohead", "disambiguation": ""}]
 
@@ -33,4 +33,30 @@ async def test_artist_search_returns_matching_artists(monkeypatch):
         response = await client.get("/artists/search", params={"name": "Radiohead"})
 
     assert response.status_code == 200
-    assert response.json() == [{"id": "artist-1", "name": "Radiohead", "disambiguation": ""}]
+    assert response.json() == [
+        {"id": "artist-1", "name": "Radiohead", "disambiguation": ""}
+    ]
+
+
+@pytest.mark.asyncio
+async def test_artist_album_search_returns_valid_albums(monkeypatch):
+
+    async def fake_get_artist_albums(artist_id: str, client: AsyncClient) -> list[dict]:
+        assert artist_id == "artist-1"
+        return [
+            {"id": "album-1", "title": "Pablo Honey", "release_date": "1993-02-22"},
+            {"id": "album-2", "title": "The Bends", "release_date": "1995-03-13"},
+            {"id": "album-3", "title": "Ok Computer", "release_date": "1997-05-28"},
+        ]
+
+    monkeypatch.setattr(musicbrainz, "get_artist_albums", fake_get_artist_albums)
+
+    async with make_client() as client:
+        response = await client.get("/artists/artist-1/albums")
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {"id": "album-1", "title": "Pablo Honey", "release_date": "1993-02-22"},
+        {"id": "album-2", "title": "The Bends", "release_date": "1995-03-13"},
+        {"id": "album-3", "title": "Ok Computer", "release_date": "1997-05-28"},
+    ]

@@ -127,3 +127,21 @@ async def test_ranking_endpoint_rejects_choice_with_missing_winner():
         response = await client.post("/ranking/next", json=payload)
 
     assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_rejects_choice_with_missing_album_b():
+    payload = {
+        "album_ids": ["album-1", "album-2"],
+        "choices": [{"album_a": "album-1", "winner": "album-1"}],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    print(response.json())
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "choices", 0, "album_b"]
+
+    

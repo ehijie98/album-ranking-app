@@ -155,3 +155,17 @@ async def test_ranking_endpoint_rejects_winner_not_in_compared_pair():
 
     assert response.status_code == 400
     assert response.json()["detail"] == "winner must be one of the compared albums"
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_rejects_duplicate_album_ids():
+    payload = {
+        "album_ids": ["album-1", "album-2", "album-2"],
+        "choices": [],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "album_ids must be unique"

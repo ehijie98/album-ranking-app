@@ -80,7 +80,7 @@ async def test_ranking_endpoint_requests_first_comparison():
 
 
 @pytest.mark.asyncio
-async def test_ranking_endpoint_returns_completed_ranking():
+async def test_ranking_endpoint_returns_completed_two_album_ranking():
 
     payload = {
         "album_ids": ["album-1", "album-2"],
@@ -92,3 +92,23 @@ async def test_ranking_endpoint_returns_completed_ranking():
 
     assert response.status_code == 200
     assert response.json() == {"status": "done", "ranking": ["album-2", "album-1"]}
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_returns_completed_three_album_ranking():
+
+    payload = {
+        "album_ids": ["album-1", "album-2", "album-3"],
+        "choices": [
+            {"album_a": "album-1", "album_b": "album-2", "winner": "album-1"},
+            {"album_a": "album-1", "album_b": "album-3", "winner": "album-1"},
+            {"album_a": "album-2", "album_b": "album-3", "winner": "album-3"},
+        ],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "done", "ranking": ["album-1", "album-3", "album-2"]}
+

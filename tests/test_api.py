@@ -110,5 +110,7 @@ async def test_ranking_endpoint_returns_completed_three_album_ranking():
         response = await client.post("/ranking/next", json=payload)
 
     assert response.status_code == 200
-    assert response.json() == {"status": "done", "ranking": ["album-1", "album-3", "album-2"]}
-
+    assert response.json() == {
+        "status": "done",
+        "ranking": ["album-1", "album-3", "album-2"],
+    }

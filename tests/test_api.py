@@ -216,3 +216,20 @@ async def test_ranking_endpoint_rejects_reversed_duplicate_recorded_comparison_w
 
     assert response.status_code == 400
     assert response.json()["detail"] == "duplicate recorded comparisons"
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_rejects_duplicate_recorded_comparison_with_different_winner():
+    payload = {
+        "album_ids": ["album-1", "album-2", "album-3"],
+        "choices": [
+            {"album_a": "album-1", "album_b": "album-2", "winner": "album-2"},
+            {"album_a": "album-1", "album_b": "album-2", "winner": "album-1"},
+        ],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "duplicate recorded comparisons"

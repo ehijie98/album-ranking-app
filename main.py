@@ -13,7 +13,6 @@ class RankingRequest(BaseModel):
     choices: list[dict]
 
 
-
 @app.get("/health")
 def return_health():
     return {"status": "ok"}

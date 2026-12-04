@@ -46,7 +46,9 @@ async def post_ranking_comparison(request: RankingRequest):
         pair = frozenset((choice.album_a, choice.album_b))
         choices[pair] = choice.winner
         if choice.winner not in pair:
-            raise HTTPException(status_code=400, detail="winner must be one of the compared albums")
+            raise HTTPException(
+                status_code=400, detail="winner must be one of the compared albums"
+            )
 
     try:
         result = next_step(album_ids, choices)

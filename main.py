@@ -48,9 +48,7 @@ async def post_ranking_comparison(request: RankingRequest):
     try:
         result = next_step(album_ids, choices)
     except ValueError as exc:
-        raise HTTPException(
-            status_code=400, detail=str(exc)
-        )
+        raise HTTPException(status_code=400, detail=str(exc))
 
     if result[0] == "compare":
         status, album_a, album_b = result

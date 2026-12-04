@@ -1,0 +1,235 @@
+import pytest
+from httpx import ASGITransport, AsyncClient
+import musicbrainz
+from ranking import next_step
+
+from main import app
+
+
+def make_client():
+    transport = ASGITransport(app=app)
+
+    return AsyncClient(transport=transport, base_url="http://test")
+
+
+@pytest.mark.asyncio
+async def test_health_endpoint_returns_success():
+    async with make_client() as client:
+        response = await client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+@pytest.mark.asyncio
+async def test_artist_search_returns_matching_artists(monkeypatch):
+
+    async def fake_search_artists(name: str, client: AsyncClient) -> list[dict]:
+        assert name == "Radiohead"
+        return [{"id": "artist-1", "name": "Radiohead", "disambiguation": ""}]
+
+    monkeypatch.setattr(musicbrainz, "search_artists", fake_search_artists)
+
+    async with make_client() as client:
+        response = await client.get("/artists/search", params={"name": "Radiohead"})
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {"id": "artist-1", "name": "Radiohead", "disambiguation": ""}
+    ]
+
+
+@pytest.mark.asyncio
+async def test_artist_album_search_returns_valid_albums(monkeypatch):
+
+    async def fake_get_artist_albums(artist_id: str, client: AsyncClient) -> list[dict]:
+        assert artist_id == "artist-1"
+        return [
+            {"id": "album-1", "title": "Pablo Honey", "release_date": "1993-02-22"},
+            {"id": "album-2", "title": "The Bends", "release_date": "1995-03-13"},
+            {"id": "album-3", "title": "Ok Computer", "release_date": "1997-05-28"},
+        ]
+
+    monkeypatch.setattr(musicbrainz, "get_artist_albums", fake_get_artist_albums)
+
+    async with make_client() as client:
+        response = await client.get("/artists/artist-1/albums")
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {"id": "album-1", "title": "Pablo Honey", "release_date": "1993-02-22"},
+        {"id": "album-2", "title": "The Bends", "release_date": "1995-03-13"},
+        {"id": "album-3", "title": "Ok Computer", "release_date": "1997-05-28"},
+    ]
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_requests_first_comparison():
+
+    payload = {"album_ids": ["album-1", "album-2"], "choices": []}
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "compare",
+        "album_a": "album-2",
+        "album_b": "album-1",
+    }
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_returns_completed_two_album_ranking():
+
+    payload = {
+        "album_ids": ["album-1", "album-2"],
+        "choices": [{"album_a": "album-1", "album_b": "album-2", "winner": "album-2"}],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "done", "ranking": ["album-2", "album-1"]}
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_returns_completed_three_album_ranking():
+
+    payload = {
+        "album_ids": ["album-1", "album-2", "album-3"],
+        "choices": [
+            {"album_a": "album-1", "album_b": "album-2", "winner": "album-1"},
+            {"album_a": "album-1", "album_b": "album-3", "winner": "album-1"},
+            {"album_a": "album-2", "album_b": "album-3", "winner": "album-3"},
+        ],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "done",
+        "ranking": ["album-1", "album-3", "album-2"],
+    }
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_rejects_choice_with_missing_winner():
+    payload = {
+        "album_ids": ["album-1", "album-2"],
+        "choices": [{"album_a": "album-1", "album_b": "album-2"}],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_rejects_choice_with_missing_album_b():
+    payload = {
+        "album_ids": ["album-1", "album-2"],
+        "choices": [{"album_a": "album-1", "winner": "album-1"}],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "choices", 0, "album_b"]
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_rejects_winner_not_in_compared_pair():
+    payload = {
+        "album_ids": ["album-1", "album-2", "album-3"],
+        "choices": [{"album_a": "album-1", "album_b": "album-2", "winner": "album-3"}],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "winner must be one of the compared albums"
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_rejects_duplicate_album_ids():
+    payload = {
+        "album_ids": ["album-1", "album-2", "album-2"],
+        "choices": [],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "album_ids must be unique"
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_rejects_invalid_winner_in_unused_comparison():
+    payload = {
+        "album_ids": ["album-1", "album-2", "album-3"],
+        "choices": [{"album_a": "album-1", "album_b": "album-3", "winner": "album-2"}],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "winner must be one of the compared albums"
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_rejects_duplicate_recorded_comparison_with_same_winner():
+    payload = {
+        "album_ids": ["album-1", "album-2", "album-3"],
+        "choices": [
+            {"album_a": "album-1", "album_b": "album-2", "winner": "album-2"},
+            {"album_a": "album-1", "album_b": "album-2", "winner": "album-2"},
+        ],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "duplicate recorded comparisons"
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_rejects_reversed_duplicate_recorded_comparison_with_same_winner():
+    payload = {
+        "album_ids": ["album-1", "album-2", "album-3"],
+        "choices": [
+            {"album_a": "album-1", "album_b": "album-2", "winner": "album-2"},
+            {"album_a": "album-2", "album_b": "album-1", "winner": "album-2"},
+        ],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "duplicate recorded comparisons"
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_rejects_duplicate_recorded_comparison_with_different_winner():
+    payload = {
+        "album_ids": ["album-1", "album-2", "album-3"],
+        "choices": [
+            {"album_a": "album-1", "album_b": "album-2", "winner": "album-2"},
+            {"album_a": "album-1", "album_b": "album-2", "winner": "album-1"},
+        ],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "duplicate recorded comparisons"

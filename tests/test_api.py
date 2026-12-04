@@ -114,3 +114,21 @@ async def test_ranking_endpoint_returns_completed_three_album_ranking():
         "status": "done",
         "ranking": ["album-1", "album-3", "album-2"],
     }
+
+
+@pytest.mark.asyncio
+async def test_ranking_endpoint_rejects_choice_with_missing_winner():
+    payload = {
+        "album_ids": ["album-1", "album-2"],
+        "choices": [
+            {
+                "album_a": "album-1",
+                "album_b": "album-2"
+            }
+        ]
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 422

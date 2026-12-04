@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from httpx import AsyncClient
 from pydantic import BaseModel
 from ranking import next_step
@@ -17,7 +17,6 @@ class Choice(BaseModel):
 class RankingRequest(BaseModel):
     album_ids: list[str]
     choices: list[Choice]
-
 
 
 @app.get("/health")
@@ -46,7 +45,13 @@ async def post_ranking_comparison(request: RankingRequest):
     for choice in request.choices:
         choices[frozenset((choice.album_a, choice.album_b))] = choice.winner
 
-    result = next_step(album_ids, choices)
+    try:
+        result = next_step(album_ids, choices)
+    except ValueError:
+        raise HTTPException(
+            status_code=400, detail="winner must be one of the compared albums"
+        )
+
     if result[0] == "compare":
         status, album_a, album_b = result
         return {"status": status, "album_a": album_a, "album_b": album_b}

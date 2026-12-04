@@ -44,6 +44,10 @@ async def post_ranking_comparison(request: RankingRequest):
     choices = {}
     for choice in request.choices:
         pair = frozenset((choice.album_a, choice.album_b))
+        if pair in choices:
+            raise HTTPException(
+                status_code=400, detail="duplicate recorded comparisons"
+            )
         choices[pair] = choice.winner
         if choice.winner not in pair:
             raise HTTPException(

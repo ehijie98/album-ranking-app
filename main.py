@@ -8,9 +8,15 @@ import musicbrainz
 app = FastAPI()
 
 
+class Choice(BaseModel):
+    album_a: str
+    album_b: str
+    winner: str
+
+
 class RankingRequest(BaseModel):
     album_ids: list[str]
-    choices: list[dict]
+    choices: list[Choice]
 
 
 @app.get("/health")
@@ -37,7 +43,7 @@ async def post_ranking_comparison(request: RankingRequest):
     album_ids = request.album_ids
     choices = {}
     for choice in request.choices:
-        choices[frozenset((choice["album_a"], choice["album_b"]))] = choice["winner"]
+        choices[frozenset((choice.album_a, choice.album_b))] = choice.winner
 
     result = next_step(album_ids, choices)
     if result[0] == "compare":

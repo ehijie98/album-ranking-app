@@ -120,12 +120,7 @@ async def test_ranking_endpoint_returns_completed_three_album_ranking():
 async def test_ranking_endpoint_rejects_choice_with_missing_winner():
     payload = {
         "album_ids": ["album-1", "album-2"],
-        "choices": [
-            {
-                "album_a": "album-1",
-                "album_b": "album-2"
-            }
-        ]
+        "choices": [{"album_a": "album-1", "album_b": "album-2"}],
     }
 
     async with make_client() as client:

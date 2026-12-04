@@ -34,7 +34,19 @@ async def get_artist_albums_endpoint(artist_id: str):
 
 @app.post("/ranking/next")
 async def post_ranking_comparison(request: RankingRequest):
-    album_ids, choices = request.album_ids, {}
+    album_ids = request.album_ids
+    choices = (
+        {
+            frozenset(
+                (request.choices[0]["album_a"], request.choices[0]["album_b"])
+            ): request.choices[0]["winner"]
+        }
+        if request.choices
+        else {}
+    )
     result = next_step(album_ids, choices)
-    status, album_a, album_b = result
-    return {"status": status, "album_a": album_a, "album_b": album_b}
+    if len(result) == 3:
+        status, album_a, album_b = result
+        return {"status": status, "album_a": album_a, "album_b": album_b}
+    status, ranking = result
+    return {"status": status, "ranking": ranking}

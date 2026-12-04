@@ -87,7 +87,6 @@ async def test_ranking_endpoint_returns_completed_ranking():
         "choices": [{"album_a": "album-1", "album_b": "album-2", "winner": "album-2"}],
     }
 
-
     async with make_client() as client:
         response = await client.post("/ranking/next", json=payload)
 

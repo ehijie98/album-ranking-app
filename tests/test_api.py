@@ -253,3 +253,37 @@ async def test_ranking_endpoint_declares_response_models():
         {"$ref": "#/components/schemas/ComparisonResponse"},
         {"$ref": "#/components/schemas/RankingCompleteResponse"},
     ]
+
+
+@pytest.mark.asyncio
+async def test_artist_search_declares_response_model():
+    async with make_client() as client:
+        response = await client.get("/openapi.json")
+
+    assert response.status_code == 200
+
+    schema = response.json()
+
+    response_schema = schema["paths"]["/artists/search"]["get"]["responses"]["200"][
+        "content"
+    ]["application/json"]["schema"]
+
+    assert response_schema["type"] == "array"
+    assert response_schema["items"]["$ref"] == ("#/components/schemas/ArtistResponse")
+
+
+@pytest.mark.asyncio
+async def test_album_search_declares_response_model():
+    async with make_client() as client:
+        response = await client.get("/openapi.json")
+
+    assert response.status_code == 200
+
+    schema = response.json()
+
+    response_schema = schema["paths"]["/artists/{artist_id}/albums"]["get"][
+        "responses"
+    ]["200"]["content"]["application/json"]["schema"]
+
+    assert response_schema["type"] == "array"
+    assert response_schema["items"]["$ref"] == ("#/components/schemas/AlbumResponse")

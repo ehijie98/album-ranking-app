@@ -23,10 +23,12 @@ class RankingCompleteResponse(BaseModel):
     status: Literal["done"]
     ranking: list[str]
 
+
 class ArtistResponse(BaseModel):
     id: str
     name: str
     disambiguation: str
+
 
 class AlbumResponse(BaseModel):
     id: str

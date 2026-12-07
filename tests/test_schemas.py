@@ -1,6 +1,11 @@
 import pytest
 from pydantic import ValidationError
-from schemas import ComparisonResponse, RankingCompleteResponse, ArtistResponse, AlbumResponse
+from schemas import (
+    ComparisonResponse,
+    RankingCompleteResponse,
+    ArtistResponse,
+    AlbumResponse,
+)
 
 
 def test_comparison_response_rejects_invalid_status():
@@ -12,9 +17,11 @@ def test_completed_response_rejects_invalid_status():
     with pytest.raises(ValidationError):
         RankingCompleteResponse(status="compare", ranking=["album-1", "album-2"])
 
+
 def test_artist_search_response_rejects_invalid_structure():
     with pytest.raises(ValidationError):
         ArtistResponse(id=1, name="Radiohead", disambiguation="")
+
 
 def test_album_search_response_rejects_invalid_structure():
     with pytest.raises(ValidationError):

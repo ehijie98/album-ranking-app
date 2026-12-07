@@ -201,6 +201,7 @@ async def test_ranking_endpoint_rejects_duplicate_recorded_comparison_with_same_
     assert response.status_code == 400
     assert response.json()["detail"] == "duplicate recorded comparisons"
 
+
 @pytest.mark.asyncio
 async def test_ranking_endpoint_rejects_reversed_duplicate_recorded_comparison_with_same_winner():
     payload = {

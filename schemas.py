@@ -27,3 +27,6 @@ class ArtistResponse(BaseModel):
     id: str
     name: str
     disambiguation: str
+
+class AlbumResponse(BaseModel):
+    pass

@@ -24,4 +24,6 @@ class RankingCompleteResponse(BaseModel):
     ranking: list[str]
 
 class ArtistResponse(BaseModel):
-    pass
+    id: str
+    name: str
+    disambiguation: str

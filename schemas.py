@@ -29,4 +29,6 @@ class ArtistResponse(BaseModel):
     disambiguation: str
 
 class AlbumResponse(BaseModel):
-    pass
+    id: str
+    title: str
+    release_date: str | None = None

@@ -1,6 +1,13 @@
 from fastapi import FastAPI, HTTPException
 from httpx import AsyncClient
-from schemas import Choice, RankingRequest, ComparisonResponse, RankingCompleteResponse
+from schemas import (
+    Choice,
+    RankingRequest,
+    ComparisonResponse,
+    RankingCompleteResponse,
+    ArtistResponse,
+    AlbumResponse,
+)
 from ranking import next_step
 
 import musicbrainz
@@ -13,14 +20,14 @@ def return_health():
     return {"status": "ok"}
 
 
-@app.get("/artists/search")
+@app.get("/artists/search", response_model=list[ArtistResponse])
 async def search_artists_endpoint(name: str):
     async with AsyncClient() as client:
         artists = await musicbrainz.search_artists(name, client)
     return artists
 
 
-@app.get("/artists/{artist_id}/albums")
+@app.get("/artists/{artist_id}/albums", response_model=list[AlbumResponse])
 async def get_artist_albums_endpoint(artist_id: str):
     async with AsyncClient() as client:
         albums = await musicbrainz.get_artist_albums(artist_id, client)

@@ -1,0 +1,12 @@
+from pydantic import BaseModel
+
+
+class Choice(BaseModel):
+    album_a: str
+    album_b: str
+    winner: str
+
+
+class RankingRequest(BaseModel):
+    album_ids: list[str]
+    choices: list[Choice]

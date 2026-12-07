@@ -92,5 +92,3 @@ async def test_user_can_rank_artist_albums_from_search_to_completion(monkeypatch
 
         else:
             pytest.fail("Ranking did not complete within 4 requests")
-
-        

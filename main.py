@@ -1,22 +1,11 @@
 from fastapi import FastAPI, HTTPException
 from httpx import AsyncClient
-from pydantic import BaseModel
+from schemas import Choice, RankingRequest
 from ranking import next_step
 
 import musicbrainz
 
 app = FastAPI()
-
-
-class Choice(BaseModel):
-    album_a: str
-    album_b: str
-    winner: str
-
-
-class RankingRequest(BaseModel):
-    album_ids: list[str]
-    choices: list[Choice]
 
 
 @app.get("/health")

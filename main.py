@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from httpx import AsyncClient
-from schemas import Choice, RankingRequest
+from schemas import Choice, RankingRequest, ComparisonResponse, RankingCompleteResponse
 from ranking import next_step
 
 import musicbrainz
@@ -27,8 +27,10 @@ async def get_artist_albums_endpoint(artist_id: str):
     return albums
 
 
-@app.post("/ranking/next")
-async def post_ranking_comparison(request: RankingRequest):
+@app.post("/ranking/next", response_model=ComparisonResponse | RankingCompleteResponse)
+async def post_ranking_comparison(
+    request: RankingRequest,
+):
     album_ids = request.album_ids
     choices = {}
     for choice in request.choices:

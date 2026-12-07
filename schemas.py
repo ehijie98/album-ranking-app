@@ -18,4 +18,5 @@ class ComparisonResponse(BaseModel):
     album_b: str
 
 class RankingCompleteResponse(BaseModel):
-    pass
+    status: Literal["done"]
+    ranking: list[str]

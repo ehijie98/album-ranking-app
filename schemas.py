@@ -10,3 +10,6 @@ class Choice(BaseModel):
 class RankingRequest(BaseModel):
     album_ids: list[str]
     choices: list[Choice]
+
+class ComparisonResponse(BaseModel):
+    pass

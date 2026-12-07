@@ -12,10 +12,12 @@ class RankingRequest(BaseModel):
     album_ids: list[str]
     choices: list[Choice]
 
+
 class ComparisonResponse(BaseModel):
     status: Literal["compare"]
     album_a: str
     album_b: str
+
 
 class RankingCompleteResponse(BaseModel):
     status: Literal["done"]

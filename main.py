@@ -1,6 +1,13 @@
 from fastapi import FastAPI, HTTPException
 from httpx import AsyncClient
-from pydantic import BaseModel
+from schemas import (
+    Choice,
+    RankingRequest,
+    ComparisonResponse,
+    RankingCompleteResponse,
+    ArtistResponse,
+    AlbumResponse,
+)
 from ranking import next_step
 
 import musicbrainz
@@ -8,38 +15,29 @@ import musicbrainz
 app = FastAPI()
 
 
-class Choice(BaseModel):
-    album_a: str
-    album_b: str
-    winner: str
-
-
-class RankingRequest(BaseModel):
-    album_ids: list[str]
-    choices: list[Choice]
-
-
 @app.get("/health")
 def return_health():
     return {"status": "ok"}
 
 
-@app.get("/artists/search")
+@app.get("/artists/search", response_model=list[ArtistResponse])
 async def search_artists_endpoint(name: str):
     async with AsyncClient() as client:
         artists = await musicbrainz.search_artists(name, client)
     return artists
 
 
-@app.get("/artists/{artist_id}/albums")
+@app.get("/artists/{artist_id}/albums", response_model=list[AlbumResponse])
 async def get_artist_albums_endpoint(artist_id: str):
     async with AsyncClient() as client:
         albums = await musicbrainz.get_artist_albums(artist_id, client)
     return albums
 
 
-@app.post("/ranking/next")
-async def post_ranking_comparison(request: RankingRequest):
+@app.post("/ranking/next", response_model=ComparisonResponse | RankingCompleteResponse)
+async def post_ranking_comparison(
+    request: RankingRequest,
+):
     album_ids = request.album_ids
     choices = {}
     for choice in request.choices:

@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from typing import Literal
 
 
 class Choice(BaseModel):
@@ -12,4 +13,6 @@ class RankingRequest(BaseModel):
     choices: list[Choice]
 
 class ComparisonResponse(BaseModel):
-    pass
+    status: Literal["compare"]
+    album_a: str
+    album_b: str

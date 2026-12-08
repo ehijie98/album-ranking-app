@@ -14,7 +14,7 @@ async def test_create_and_retrieve_ranking_session(db_session):
 
     db_session.add(ranking_session)
     await db_session.commit()
-    session_id = ranking_session.album_id
+    session_id = ranking_session.id
     db_session.expunge_all()
     retrieved_session = await db_session.get(RankingSession, session_id)
 

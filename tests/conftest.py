@@ -18,16 +18,12 @@ TestSession = async_sessionmaker(
 @pytest_asyncio.fixture
 async def db_session():
     async with test_engine.connect() as connection:
-
-        result = await connection.execute(
-            text("SELECT current_database()")
-        )
-
-        assert result.scalar_one() == "album_ranking_test"
-
-        transaction = await connection.begin_nested()
+        transaction = await connection.begin()
 
         try:
+            result = await connection.execute(text("SELECT current_database()"))
+            assert result.scalar_one() == "album_ranking_test"
+
             await connection.run_sync(Base.metadata.create_all)
 
             async with TestSession(
@@ -37,4 +33,3 @@ async def db_session():
                 yield session
         finally:
             await transaction.rollback()
-            await connection.rollback()

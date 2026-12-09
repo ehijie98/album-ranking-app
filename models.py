@@ -18,6 +18,7 @@ class RankingSession(Base):
         default=uuid4,
     )
 
-    artist_id: Mapped[str] = mapped_column(String, nullable=False)
+    artist_id: Mapped[str] = mapped_column(nullable=False)
 
     album_ids: Mapped[list[str]] = mapped_column(ARRAY(String), nullable=False)
+

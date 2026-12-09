@@ -87,5 +87,5 @@ async def test_save_and_retreive_ranking_choice(db_session):
     assert retrieved_choice is not None
     assert retrieved_choice.session_id == session_id
     assert retrieved_choice.album_a == "album-1"
-    assert retrieved_choice.album_a == "album-2"
+    assert retrieved_choice.album_b == "album-2"
     assert retrieved_choice.winner == "album-1"

@@ -144,6 +144,7 @@ async def test_retrieve_all_choices_for_ranking_session(db_session):
     await db_session.commit()
 
     retrieved_choices = await get_ranking_choices(db_session, first_session_id)
+    print(retrieved_choices)
     assert len(retrieved_choices) == 2
     assert {choice.id for choice in retrieved_choices} == {
         first_ranking_choice.id,

@@ -3,6 +3,7 @@ from uuid import uuid4
 from sqlalchemy import select
 
 from models import RankingSession, RankingChoice
+from repositories import get_ranking_choices
 
 
 @pytest.mark.asyncio
@@ -71,6 +72,7 @@ async def test_save_and_retreive_ranking_choice(db_session):
 
     db_session.add(ranking_session)
     await db_session.commit()
+
     session_id = ranking_session.id
 
     ranking_choice = RankingChoice(
@@ -89,3 +91,62 @@ async def test_save_and_retreive_ranking_choice(db_session):
     assert retrieved_choice.album_a == "album-1"
     assert retrieved_choice.album_b == "album-2"
     assert retrieved_choice.winner == "album-1"
+
+
+@pytest.mark.asyncio
+async def test_retrieve_all_choices_for_ranking_session(db_session):
+    artist_id = "artist-1"
+    album_ids = ["album-1", "album-2", "album-3"]
+
+    first_ranking_session = RankingSession(
+        artist_id=artist_id,
+        album_ids=album_ids,
+    )
+
+    db_session.add(first_ranking_session)
+    await db_session.commit()
+    first_session_id = first_ranking_session.id
+
+    second_ranking_session = RankingSession(
+        artist_id=artist_id,
+        album_ids=album_ids,
+    )
+
+    db_session.add(second_ranking_session)
+    await db_session.commit()
+    second_session_id = second_ranking_session.id
+
+    first_ranking_choice = RankingChoice(
+        session_id=first_session_id,
+        album_a="album-1",
+        album_b="album-2",
+        winner="album-1",
+    )
+
+    second_ranking_choice = RankingChoice(
+        session_id=first_session_id,
+        album_a="album-1",
+        album_b="album-3",
+        winner="album-1",
+    )
+
+    third_ranking_choice = RankingChoice(
+        session_id=second_session_id,
+        album_a="album-1",
+        album_b="album-2",
+        winner="album-1",
+    )
+
+    db_session.add_all(
+        [first_ranking_choice, second_ranking_choice, third_ranking_choice]
+    )
+
+    await db_session.commit()
+
+    retrieved_choices = await get_ranking_choices(db_session, first_session_id)
+    assert len(retrieved_choices) == 2
+    assert {choice.id for choice in retrieved_choices} == {
+        first_ranking_choice.id,
+        second_ranking_choice.id,
+    }
+    assert all(choice.session_id == first_session_id for choice in retrieved_choices)

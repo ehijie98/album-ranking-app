@@ -3,7 +3,7 @@ from uuid import uuid4
 from sqlalchemy import select
 
 from models import RankingSession, RankingChoice
-from repositories import get_ranking_choices
+from repositories import get_ranking_choices, build_choice_log
 
 
 @pytest.mark.asyncio
@@ -144,10 +144,35 @@ async def test_retrieve_all_choices_for_ranking_session(db_session):
     await db_session.commit()
 
     retrieved_choices = await get_ranking_choices(db_session, first_session_id)
-    print(retrieved_choices)
     assert len(retrieved_choices) == 2
     assert {choice.id for choice in retrieved_choices} == {
         first_ranking_choice.id,
         second_ranking_choice.id,
     }
     assert all(choice.session_id == first_session_id for choice in retrieved_choices)
+
+
+def test_build_choice_log_converts_stored_choices():
+    session_id = uuid4()
+
+    ranking_choices = [
+        RankingChoice(
+            session_id=session_id,
+            album_a="album-1",
+            album_b="album-2",
+            winner="album-1",
+        ),
+        RankingChoice(
+            session_id=session_id,
+            album_a="album-1",
+            album_b="album-3",
+            winner="album-1",
+        ),
+    ]
+
+    result = build_choice_log(ranking_choices)
+
+    assert result == {
+        frozenset(("album-1", "album-2")): "album-1",
+        frozenset(("album-1", "album-3")): "album-1",
+    }

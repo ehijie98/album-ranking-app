@@ -7,3 +7,7 @@ async def get_ranking_choices(db_session, session_id):
 
     result = await db_session.execute(statement)
     return list(result.scalars().all())
+
+
+def build_choice_log(ranking_choices):
+    pass

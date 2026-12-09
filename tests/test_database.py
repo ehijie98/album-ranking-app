@@ -2,7 +2,7 @@ import pytest
 from uuid import uuid4
 from sqlalchemy import select
 
-from models import RankingSession
+from models import RankingSession, RankingChoice
 
 
 @pytest.mark.asyncio
@@ -57,3 +57,35 @@ async def test_committed_data_is_rolled_back(
         )
 
         assert result.scalar_one_or_none() is None
+
+
+@pytest.mark.asyncio
+async def test_save_and_retreive_ranking_choice(db_session):
+    artist_id = "artist-1"
+    album_ids = ["album-1", "album-2", "album-3"]
+
+    ranking_session = RankingSession(
+        artist_id=artist_id,
+        album_ids=album_ids,
+    )
+
+    db_session.add(ranking_session)
+    await db_session.commit()
+    session_id = ranking_session.id
+
+    ranking_choice = RankingChoice(
+        session_id=session_id, album_a="album-1", album_b="album-2", winner="album-1"
+    )
+
+    db_session.add(ranking_choice)
+    await db_session.commit()
+    ranking_choice_id = ranking_choice.id
+
+    db_session.expunge_all()
+
+    retrieved_choice = await db_session.get(RankingChoice, ranking_choice_id)
+    assert retrieved_choice is not None
+    assert retrieved_choice.session_id == session_id
+    assert retrieved_choice.album_a == "album-1"
+    assert retrieved_choice.album_a == "album-2"
+    assert retrieved_choice.winner == "album-1"

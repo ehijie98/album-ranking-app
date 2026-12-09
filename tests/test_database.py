@@ -1,4 +1,7 @@
 import pytest
+from uuid import uuid4
+from sqlalchemy import select
+
 from models import RankingSession
 
 
@@ -21,3 +24,36 @@ async def test_create_and_retrieve_ranking_session(db_session):
     assert retrieved_session is not None
     assert retrieved_session.artist_id == artist_id
     assert retrieved_session.album_ids == album_ids
+
+
+@pytest.mark.asyncio
+async def test_committed_data_is_rolled_back(
+    isolated_session_context,
+    database_engine,
+):
+    session_id = uuid4()
+
+    # Create and commit a record inside the isolated transaction
+    async with isolated_session_context() as session:
+        ranking_session = RankingSession(
+            id=session_id,
+            artist_id="artist-test",
+            album_ids=["album-1", "album-2"],
+        )
+
+        session.add(ranking_session)
+        await session.commit()
+
+        session.expunge_all()
+
+        retrieved = await session.get(RankingSession, session_id)
+        assert retrieved is not None
+
+    # The context manager has now rolled back the outer transaction
+
+    async with database_engine.connect() as connection:
+        result = await connection.execute(
+            select(RankingSession.id).where(RankingSession.id == session_id)
+        )
+
+        assert result.scalar_one_or_none() is None

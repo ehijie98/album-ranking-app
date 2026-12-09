@@ -10,4 +10,4 @@ async def get_ranking_choices(db_session, session_id):
 
 
 def build_choice_log(ranking_choices):
-    pass
+    return {frozenset((choice.album_a, choice.album_b)): choice.winner for choice in ranking_choices}

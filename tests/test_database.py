@@ -1,9 +1,9 @@
 import pytest
 from uuid import uuid4
 from sqlalchemy import select
-
 from models import RankingSession, RankingChoice
-from repositories import get_ranking_choices, build_choice_log, get_ranking_progress
+from repositories import get_ranking_choices, build_choice_log
+from services import get_ranking_progress
 
 
 @pytest.mark.asyncio

@@ -20,17 +20,3 @@ def build_choice_log(ranking_choices: list[RankingChoice]) -> dict[frozenset[str
         frozenset((choice.album_a, choice.album_b)): choice.winner
         for choice in ranking_choices
     }
-
-
-async def get_ranking_progress(
-    db_session: AsyncSession, session_id: UUID
-) -> tuple[Literal["compare"], str, str] | tuple[Literal["done"], list[str]]:
-    ranking_session = await db_session.get(RankingSession, session_id)
-    if ranking_session is None: 
-        raise ValueError("Ranking session not found")
-        
-    ranking_choices = await get_ranking_choices(db_session, session_id)
-    choice_log = build_choice_log(ranking_choices)
-    album_ids = ranking_session.album_ids
-    return next_step(album_ids, choice_log)
-    

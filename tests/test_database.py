@@ -189,8 +189,10 @@ async def test_resumes_ranking_from_saved_choices(db_session):
     db_session.add(ranking_session)
     await db_session.commit()
 
+    session_id = ranking_session.id
+
     saved_choice = RankingChoice(
-        session_id=ranking_session.id,
+        session_id=session_id,
         album_a="album-2",
         album_b="album-1",
         winner="album-1",
@@ -198,8 +200,6 @@ async def test_resumes_ranking_from_saved_choices(db_session):
 
     db_session.add(saved_choice)
     await db_session.commit()
-
-    session_id = ranking_session.id
 
     db_session.expunge_all()
 
@@ -209,3 +209,37 @@ async def test_resumes_ranking_from_saved_choices(db_session):
     )
 
     assert result == ("compare", "album-3", "album-2")
+
+
+@pytest.mark.asyncio
+async def test_ranking_completes_after_all_necessary_comparisons(db_session):
+    ranking_session = RankingSession(
+        artist_id="artist-1", album_ids=["album-1", "album-2", "album-3"]
+    )
+
+    db_session.add(ranking_session)
+    await db_session.commit()
+
+    session_id = ranking_session.id
+
+    ranking_choice_one = RankingChoice(
+        session_id=session_id,
+        album_a="album-2",
+        album_b="album-1",
+        winner="album-2",
+    )
+
+    ranking_choice_two = RankingChoice(
+        session_id=session_id,
+        album_a="album-3",
+        album_b="album-1",
+        winner="album-1",
+    )
+
+    db_session.add_all([ranking_choice_one, ranking_choice_two])
+    await db_session.commit()
+    db_session.expunge_all()
+
+    result = await get_ranking_progress(db_session, session_id)
+
+    assert result == ("done", ["album-2", "album-1", "album-3"])

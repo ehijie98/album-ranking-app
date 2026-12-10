@@ -243,3 +243,11 @@ async def test_ranking_completes_after_all_necessary_comparisons(db_session):
     result = await get_ranking_progress(db_session, session_id)
 
     assert result == ("done", ["album-2", "album-1", "album-3"])
+
+
+@pytest.mark.asyncio
+async def test_get_ranking_progress_rejects_nonexistent_session(db_session):
+    nonexistent_session_id = uuid4()
+
+    with pytest.raises(ValueError, match="Ranking session not found"):
+        await get_ranking_progress(db_session, nonexistent_session_id)

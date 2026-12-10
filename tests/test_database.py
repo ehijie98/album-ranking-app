@@ -3,7 +3,7 @@ from uuid import uuid4
 from sqlalchemy import select
 
 from models import RankingSession, RankingChoice
-from repositories import get_ranking_choices, build_choice_log
+from repositories import get_ranking_choices, build_choice_log, get_ranking_progress
 
 
 @pytest.mark.asyncio
@@ -103,18 +103,20 @@ async def test_retrieve_all_choices_for_ranking_session(db_session):
         album_ids=album_ids,
     )
 
-    db_session.add(first_ranking_session)
-    await db_session.commit()
-    first_session_id = first_ranking_session.id
-
     second_ranking_session = RankingSession(
         artist_id=artist_id,
         album_ids=album_ids,
     )
 
-    db_session.add(second_ranking_session)
-    await db_session.commit()
     second_session_id = second_ranking_session.id
+
+    db_session.add_all([first_ranking_session, second_ranking_session])
+    await db_session.commit()
+
+    first_session_id = first_ranking_session.id
+    second_session_id = second_ranking_session.id
+
+    db_session.expunge_all()
 
     first_ranking_choice = RankingChoice(
         session_id=first_session_id,
@@ -176,3 +178,30 @@ def test_build_choice_log_converts_stored_choices():
         frozenset(("album-1", "album-2")): "album-1",
         frozenset(("album-1", "album-3")): "album-1",
     }
+
+
+@pytest.mark.asyncio
+async def test_resumes_ranking_from_saved_choices(db_session):
+    ranking_session = RankingSession(
+        artist_id="artist-1", album_ids=["album-1", "album-2", "album-3"]
+    )
+
+    db_session.add(ranking_session)
+    await db_session.commit()
+
+    saved_choice = RankingChoice(
+        session_id=ranking_session.id,
+        album_a="album-2",
+        album_b="album-1",
+        winner="album-1",
+    )
+
+    db_session.add(saved_choice)
+    await db_session.commit()
+
+    result = await get_ranking_progress(
+        db_session,
+        ranking_session.id,
+    )
+
+    assert result == ("compare", "album-3", "album-1")

@@ -105,6 +105,7 @@ async def get_ranking(session_id: UUID, db_session: AsyncSession = Depends(get_d
 async def post_choices(
     request: Choice, session_id: UUID, db_session: AsyncSession = Depends(get_db)
 ):
+
     ranking_choice = RankingChoice(
         session_id=session_id,
         album_a=request.album_a,
@@ -112,7 +113,10 @@ async def post_choices(
         winner=request.winner,
     )
 
-    db_session.add(ranking_choice)
-    await db_session.commit()
-
+    ranking_session = await db_session.get(RankingSession, session_id)
+    if not ranking_session:
+        raise HTTPException(status_code=404, detail="ranking session not found")
+    else:
+        db_session.add(ranking_choice)
+        await db_session.commit()
     return request

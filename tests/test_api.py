@@ -383,3 +383,11 @@ async def test_get_ranking_progress_handles_nonexistent_session(override_db):
 
     assert response.status_code == 404
     assert response.json()["detail"] == "ranking session not found"
+
+
+@pytest.mark.asyncio
+async def test_get_ranking_progress_handles_invalid_session(override_db):
+    async with make_client() as client:
+        response = await client.get(f"/rankings/invalid_session_id/next")
+
+    assert response.status_code == 422

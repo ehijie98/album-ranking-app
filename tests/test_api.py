@@ -445,4 +445,31 @@ async def test_post_choices_handles_nonexistent_session(override_db, db_session)
         select(RankingChoice).where(RankingChoice.session_id == nonexistent_session_id)
     )
 
-    assert result.scalar_one_or_none() is None
+    assert result.scalars().all() == []
+
+
+@pytest.mark.asyncio
+async def test_post_choices_handles_invalid_winner(override_db, db_session):
+    ranking_session = RankingSession(
+        artist_id="artist-1", album_ids=["album-1", "album-2", "album-3"]
+    )
+
+    db_session.add(ranking_session)
+    await db_session.commit()
+
+    session_id = ranking_session.id
+
+    payload = {"album_a": "album-2", "album_b": "album-1", "winner": "album-3"}
+
+    async with make_client() as client:
+        response = await client.post(f"/rankings/{session_id}/choices", json=payload)
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "winner must be one of the compared albums"
+
+    result = await db_session.execute(
+        select(RankingChoice).where(RankingChoice.session_id == session_id)
+    )
+
+    assert result.scalars().all == []
+

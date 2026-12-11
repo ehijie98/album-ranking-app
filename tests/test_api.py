@@ -4,7 +4,7 @@ from httpx import ASGITransport, AsyncClient
 from ranking import next_step
 from main import app
 from models import RankingSession, RankingChoice
-from uuid import UUID
+from uuid import UUID, uuid4
 
 
 def make_client():
@@ -372,3 +372,15 @@ async def test_get_ranking_progress_with_api(override_db, db_session):
         "status": "done",
         "ranking": ["album-2", "album-1", "album-3"]
     }
+
+
+@pytest.mark.asyncio
+async def test_get_ranking_progress_handles_nonexistent_session(override_db):
+    nonexistent_session_id = uuid4()
+
+    async with make_client() as client:
+        response = await client.get(f"/rankings/{nonexistent_session_id}/next")
+    
+    assert response.status_code == 404
+    assert response.json()["detail"] == "ranking session not found"
+    

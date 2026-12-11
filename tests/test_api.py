@@ -439,7 +439,7 @@ async def test_post_choices_handles_nonexistent_session(override_db, db_session)
         )
 
     assert response.status_code == 404
-    assert response.json() == payload
+    assert response.json()["detail"] == "ranking session not found"
 
     result = await db_session.execute(
         select(RankingChoice).where(RankingChoice.session_id == nonexistent_session_id)

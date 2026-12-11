@@ -471,5 +471,4 @@ async def test_post_choices_handles_invalid_winner(override_db, db_session):
         select(RankingChoice).where(RankingChoice.session_id == session_id)
     )
 
-    assert result.scalars().all == []
-
+    assert result.scalars().all() == []

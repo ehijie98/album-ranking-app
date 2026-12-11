@@ -409,8 +409,7 @@ async def test_save_comparison_to_session(override_db, db_session):
 
     async with make_client() as client:
         response = await client.post(f"/rankings/{session_id}/choices", json=payload)
-        
-    print(response.json())
+
     assert response.status_code == 201
     assert response.json() == payload
 
@@ -426,5 +425,24 @@ async def test_save_comparison_to_session(override_db, db_session):
     assert saved_choice.album_b == payload["album_b"]
     assert saved_choice.winner == payload["winner"]
     assert saved_choice.session_id == session_id
-    
-    
+
+
+@pytest.mark.asyncio
+async def test_post_choices_handles_nonexistent_session(override_db, db_session):
+    nonexistent_session_id = uuid4()
+
+    payload = {"album_a": "album-2", "album_b": "album-1", "winner": "album-2"}
+
+    async with make_client() as client:
+        response = await client.post(
+            f"/rankings/{nonexistent_session_id}/choices", json=payload
+        )
+
+    assert response.status_code == 404
+    assert response.json() == payload
+
+    result = await db_session.execute(
+        select(RankingChoice).where(RankingChoice.session_id == nonexistent_session_id)
+    )
+
+    assert result.scalar_one_or_none() is None

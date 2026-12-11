@@ -116,4 +116,3 @@ async def post_choices(
     await db_session.commit()
 
     return request
-

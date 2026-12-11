@@ -3,7 +3,7 @@ import musicbrainz
 from httpx import ASGITransport, AsyncClient
 from ranking import next_step
 from main import app
-from models import RankingSession
+from models import RankingSession, RankingChoice
 from uuid import UUID
 
 
@@ -333,4 +333,42 @@ async def test_get_ranking_progress_with_api(override_db, db_session):
         "status": "compare",
         "album_a": "album-2",
         "album_b": "album-1",
+    }
+
+
+@pytest.mark.asyncio
+async def test_get_ranking_progress_with_api(override_db, db_session):
+    ranking_session = RankingSession(
+        artist_id="artist-1", album_ids=["album-1", "album-2", "album-3"]
+    )
+
+    db_session.add(ranking_session)
+    await db_session.flush()
+
+    ranking_choice_one = RankingChoice(
+        session_id=ranking_session.id,
+        album_a="album-2",
+        album_b="album-1",
+        winner="album-2"
+    )
+
+    ranking_choice_two = RankingChoice(
+        session_id=ranking_session.id,
+        album_a="album-3",
+        album_b="album-1",
+        winner="album-1"
+    )
+
+    db_session.add_all([ranking_choice_one, ranking_choice_two])
+    await db_session.commit()
+
+    session_id = ranking_session.id
+
+    async with make_client() as client:
+        response = await client.get(f"/rankings/{session_id}/next")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "done",
+        "ranking": ["album-2", "album-1", "album-3"]
     }

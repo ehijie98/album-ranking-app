@@ -1,6 +1,7 @@
 import pytest
 import musicbrainz
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import select
 from ranking import next_step
 from main import app
 from models import RankingSession, RankingChoice
@@ -391,3 +392,36 @@ async def test_get_ranking_progress_handles_invalid_session(override_db):
         response = await client.get(f"/rankings/invalid_session_id/next")
 
     assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_save_comparison_to_session(override_db, db_session):
+    ranking_session = RankingSession(
+        artist_id="artist-1", album_ids=["album-1", "album-2", "album-3"]
+    )
+
+    db_session.add(ranking_session)
+    await db_session.commit()
+
+    session_id = ranking_session.id
+
+    payload = {"album_a": "album-2", "album_b": "album-1", "winner": "album-2"}
+
+    async with make_client() as client:
+        response = await client.post("/rankings/{session_id}/choices")
+
+    assert response.status_code == 201
+    assert response.json() == payload
+
+    result = db_session.execute(
+        select(RankingChoice).where(RankingChoice.session_id == session_id)
+    )
+
+    saved_choices = result.scalar().all()
+    assert len(saved_choices) == 1
+    saved_choice = saved_choices[0]
+
+    assert saved_choice.album_a == payload["album_a"]
+    assert saved_choice.album_b == payload["album_b"]
+    assert saved_choice.winner == payload["winner"]
+    assert saved_choice.session_id == session_id 

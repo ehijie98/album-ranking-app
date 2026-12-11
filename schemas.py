@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from typing import Literal
+from uuid import UUID
 
 
 class Choice(BaseModel):
@@ -37,5 +38,11 @@ class AlbumResponse(BaseModel):
 
 
 class CreateRankingRequest(BaseModel):
+    artist_id: str
+    album_ids: list[str]
+
+
+class RankingSessionResponse(BaseModel):
+    id: UUID
     artist_id: str
     album_ids: list[str]

@@ -11,7 +11,9 @@ from schemas import (
     ArtistResponse,
     AlbumResponse,
     CreateRankingRequest,
+    RankingSessionResponse,
 )
+from uuid import UUID
 from ranking import next_step
 
 import musicbrainz
@@ -68,7 +70,7 @@ async def post_ranking_comparison(
     return {"status": status, "ranking": ranking}
 
 
-@app.post("/rankings", status_code=201)
+@app.post("/rankings", status_code=201, response_model=RankingSessionResponse)
 async def begin_ranking_session(
     request: CreateRankingRequest, db_session: AsyncSession = Depends(get_db)
 ):

@@ -292,23 +292,20 @@ async def test_album_search_declares_response_model():
 
 @pytest.mark.asyncio
 async def test_create_ranking_session_with_api(override_db, db_session):
-    payload = {
-        "artist_id": 'artist-1',
-        "album_ids": ["album-1", "album-2", "album-3"]
-    }
+    payload = {"artist_id": "artist-1", "album_ids": ["album-1", "album-2", "album-3"]}
 
     async with make_client() as client:
         response = await client.post("/rankings", json=payload)
 
     assert response.status_code == 201
-    
-    data == response.json()
+
+    data = response.json()
     session_id = UUID(data["id"])
 
     assert data["artist_id"] == payload["artist_id"]
     assert data["album_ids"] == payload["album_ids"]
 
-    db.expunge_all()
+    db_session.expunge_all()
 
     saved_session = await db_session.get(RankingSession, session_id)
 

@@ -34,3 +34,8 @@ class AlbumResponse(BaseModel):
     id: str
     title: str
     release_date: str | None = None
+
+
+class CreateRankingRequest(BaseModel):
+    artist_id: str
+    album_ids: list[str]

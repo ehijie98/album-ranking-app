@@ -1,5 +1,8 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
 from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
+from database import get_db
+from models import RankingSession
 from schemas import (
     Choice,
     RankingRequest,
@@ -7,6 +10,7 @@ from schemas import (
     RankingCompleteResponse,
     ArtistResponse,
     AlbumResponse,
+    CreateRankingRequest,
 )
 from ranking import next_step
 
@@ -62,3 +66,20 @@ async def post_ranking_comparison(
         return {"status": status, "album_a": album_a, "album_b": album_b}
     status, ranking = result
     return {"status": status, "ranking": ranking}
+
+
+@app.post("/rankings", status_code=201)
+async def begin_ranking_session(
+    request: CreateRankingRequest, db_session: AsyncSession = Depends(get_db)
+):
+    ranking_session = RankingSession(
+        artist_id=request.artist_id, album_ids=request.album_ids
+    )
+    db_session.add(ranking_session)
+    await db_session.commit()
+
+    return {
+        "id": ranking_session.id,
+        "artist_id": ranking_session.artist_id,
+        "album_ids": ranking_session.album_ids,
+    }

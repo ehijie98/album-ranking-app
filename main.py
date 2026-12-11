@@ -75,7 +75,9 @@ async def post_ranking_comparison(
 async def create_ranking(
     request: CreateRankingRequest, db_session: AsyncSession = Depends(get_db)
 ):
-    ranking_session = await create_ranking_session(request.artist_id, request.album_ids, db_session)
+    ranking_session = await create_ranking_session(
+        request.artist_id, request.album_ids, db_session
+    )
 
     return {
         "id": ranking_session.id,

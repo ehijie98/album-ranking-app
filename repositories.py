@@ -26,9 +26,7 @@ def build_choice_log(ranking_choices: list[RankingChoice]) -> dict[frozenset[str
 async def create_ranking_session(
     artist_id: str, album_ids: list[str], db_session: AsyncSession
 ) -> RankingSession:
-    ranking_session = RankingSession(
-        artist_id=artist_id, album_ids=album_ids
-    )   
+    ranking_session = RankingSession(artist_id=artist_id, album_ids=album_ids)
 
     db_session.add(ranking_session)
     await db_session.commit()

@@ -312,3 +312,25 @@ async def test_create_ranking_session_with_api(override_db, db_session):
     assert saved_session is not None
     assert saved_session.artist_id == payload["artist_id"]
     assert saved_session.album_ids == payload["album_ids"]
+
+
+@pytest.mark.asyncio
+async def test_get_ranking_progress_with_api(override_db, db_session):
+    ranking_session = RankingSession(
+        artist_id="artist-1", album_ids=["album-1", "album-2", "album-3"]
+    )
+
+    db_session.add(ranking_session)
+    await db_session.commit()
+
+    session_id = ranking_session.id
+
+    async with make_client() as client:
+        response = await client.get(f"/rankings/{session_id}/next")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "compare",
+        "album_a": "album-1",
+        "album_b": "album-2",
+    }

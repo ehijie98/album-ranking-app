@@ -95,3 +95,4 @@ async def get_ranking(session_id: UUID, db_session: AsyncSession = Depends(get_d
     result = await get_ranking_progress(db_session, session_id)
     if result[0] == "compare":
         return {"status": "compare", "album_a": result[1], "album_b": result[2]}
+    return {"status": "done", "ranking": result[1]}

@@ -16,6 +16,7 @@ from schemas import (
 from uuid import UUID
 from ranking import next_step
 from repositories import create_ranking_session
+from services import get_ranking_progress
 
 import musicbrainz
 
@@ -84,3 +85,13 @@ async def create_ranking(
         "artist_id": ranking_session.artist_id,
         "album_ids": ranking_session.album_ids,
     }
+
+
+@app.get(
+    "/rankings/{session_id}/next",
+    response_model=ComparisonResponse | RankingCompleteResponse,
+)
+async def get_ranking(session_id: UUID, db_session: AsyncSession = Depends(get_db)):
+    result = await get_ranking_progress(db_session, session_id)
+    if result[0] == "compare":
+        return {"status": "compare", "album_a": result[1], "album_b": result[2]}

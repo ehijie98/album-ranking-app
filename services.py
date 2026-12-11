@@ -11,7 +11,7 @@ async def get_ranking_progress(
 ) -> tuple[Literal["compare"], str, str] | tuple[Literal["done"], list[str]]:
     ranking_session = await db_session.get(RankingSession, session_id)
     if ranking_session is None:
-        raise ValueError("Ranking session not found")
+        raise ValueError("ranking session not found")
 
     ranking_choices = await get_ranking_choices(db_session, session_id)
     choice_log = build_choice_log(ranking_choices)

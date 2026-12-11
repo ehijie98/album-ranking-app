@@ -349,14 +349,14 @@ async def test_get_ranking_progress_with_api(override_db, db_session):
         session_id=ranking_session.id,
         album_a="album-2",
         album_b="album-1",
-        winner="album-2"
+        winner="album-2",
     )
 
     ranking_choice_two = RankingChoice(
         session_id=ranking_session.id,
         album_a="album-3",
         album_b="album-1",
-        winner="album-1"
+        winner="album-1",
     )
 
     db_session.add_all([ranking_choice_one, ranking_choice_two])
@@ -370,7 +370,7 @@ async def test_get_ranking_progress_with_api(override_db, db_session):
     assert response.status_code == 200
     assert response.json() == {
         "status": "done",
-        "ranking": ["album-2", "album-1", "album-3"]
+        "ranking": ["album-2", "album-1", "album-3"],
     }
 
 
@@ -380,7 +380,6 @@ async def test_get_ranking_progress_handles_nonexistent_session(override_db):
 
     async with make_client() as client:
         response = await client.get(f"/rankings/{nonexistent_session_id}/next")
-    
+
     assert response.status_code == 404
     assert response.json()["detail"] == "ranking session not found"
-    

@@ -63,7 +63,7 @@ async def post_ranking_comparison(
     try:
         result = next_step(album_ids, choices)
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     if result[0] == "compare":
         status, album_a, album_b = result
@@ -92,7 +92,10 @@ async def create_ranking(
     response_model=ComparisonResponse | RankingCompleteResponse,
 )
 async def get_ranking(session_id: UUID, db_session: AsyncSession = Depends(get_db)):
-    result = await get_ranking_progress(db_session, session_id)
+    try:
+        result = await get_ranking_progress(db_session, session_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
     if result[0] == "compare":
         return {"status": "compare", "album_a": result[1], "album_b": result[2]}
     return {"status": "done", "ranking": result[1]}

@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException, Depends
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 from database import get_db
-from models import RankingSession
+from models import RankingSession, RankingChoice
 from schemas import (
     Choice,
     RankingRequest,
@@ -99,3 +99,21 @@ async def get_ranking(session_id: UUID, db_session: AsyncSession = Depends(get_d
     if result[0] == "compare":
         return {"status": "compare", "album_a": result[1], "album_b": result[2]}
     return {"status": "done", "ranking": result[1]}
+
+
+@app.post("/rankings/{session_id}/choices", status_code=201, response_model=Choice)
+async def post_choices(
+    request: Choice, session_id: UUID, db_session: AsyncSession = Depends(get_db)
+):
+    ranking_choice = RankingChoice(
+        session_id=session_id,
+        album_a=request.album_a,
+        album_b=request.album_b,
+        winner=request.winner,
+    )
+
+    db_session.add(ranking_choice)
+    await db_session.commit()
+
+    return request
+

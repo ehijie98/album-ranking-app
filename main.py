@@ -15,6 +15,7 @@ from schemas import (
 )
 from uuid import UUID
 from ranking import next_step
+from repositories import create_ranking_session
 
 import musicbrainz
 
@@ -71,14 +72,10 @@ async def post_ranking_comparison(
 
 
 @app.post("/rankings", status_code=201, response_model=RankingSessionResponse)
-async def begin_ranking_session(
+async def create_ranking(
     request: CreateRankingRequest, db_session: AsyncSession = Depends(get_db)
 ):
-    ranking_session = RankingSession(
-        artist_id=request.artist_id, album_ids=request.album_ids
-    )
-    db_session.add(ranking_session)
-    await db_session.commit()
+    ranking_session = await create_ranking_session(request.artist_id, request.album_ids, db_session)
 
     return {
         "id": ranking_session.id,

@@ -1,4 +1,6 @@
 from contextlib import asynccontextmanager
+from main import app
+from database import get_db
 
 import pytest
 import pytest_asyncio
@@ -60,3 +62,16 @@ def isolated_session_context():
 @pytest.fixture
 def database_engine():
     return test_engine
+
+
+@pytest.fixture
+def override_db(db_session):
+    async def get_test_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = get_test_db
+
+    try:
+        yield
+    finally:
+        app.dependency_overrides.pop(get_db, None)

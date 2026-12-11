@@ -408,7 +408,7 @@ async def test_save_comparison_to_session(override_db, db_session):
     payload = {"album_a": "album-2", "album_b": "album-1", "winner": "album-2"}
 
     async with make_client() as client:
-        response = await client.post("/rankings/{session_id}/choices")
+        response = await client.post(f"/rankings/{session_id}/choices")
 
     assert response.status_code == 201
     assert response.json() == payload

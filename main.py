@@ -106,6 +106,20 @@ async def post_choices(
     request: Choice, session_id: UUID, db_session: AsyncSession = Depends(get_db)
 ):
 
+    ranking_session = await db_session.get(RankingSession, session_id)
+
+    if ranking_session is None:
+        raise HTTPException(
+            status_code=404,
+            detail="ranking session not found",
+        )
+
+    if request.winner not in (request.album_a, request.album_b):
+        raise HTTPException(
+            status_code=422,
+            detail="winner must be one of the compared albums",
+        )
+
     ranking_choice = RankingChoice(
         session_id=session_id,
         album_a=request.album_a,
@@ -113,10 +127,7 @@ async def post_choices(
         winner=request.winner,
     )
 
-    ranking_session = await db_session.get(RankingSession, session_id)
-    if not ranking_session:
-        raise HTTPException(status_code=404, detail="ranking session not found")
-    else:
-        db_session.add(ranking_choice)
-        await db_session.commit()
+    db_session.add(ranking_choice)
+    await db_session.commit()
+
     return request

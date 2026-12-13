@@ -472,3 +472,29 @@ async def test_post_choices_handles_invalid_winner(override_db, db_session):
     )
 
     assert result.scalars().all() == []
+
+
+@pytest.mark.asyncio
+async def test_post_choices_handles_unexpected_comparison(override_db, db_session):
+    ranking_session = RankingSession(
+        artist_id="artist-1", album_ids=["album-1", "album-2", "album-3"]
+    )
+
+    db_session.add(ranking_session)
+    await db_session.commit()
+
+    session_id = ranking_session.id
+
+    payload = {"album_a": "album-3", "album_b": "album-1", "winner": "album-3"}
+
+    async with make_client() as client:
+        response = await client.post(f"/rankings/{session_id}/choices", json=payload)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "unexpected next album comparison"
+
+    result = await db_session.execute(
+        select(RankingChoice).where(RankingChoice.session_id == session_id)
+    )
+
+    assert result.scalars().all() == []

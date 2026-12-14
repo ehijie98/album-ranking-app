@@ -498,3 +498,51 @@ async def test_post_choices_handles_unexpected_comparison(override_db, db_sessio
     )
 
     assert result.scalars().all() == []
+
+
+@pytest.mark.asyncio
+async def test_post_choices_handles_extra_comparison_for_completed_ranking(override_db, db_session):
+    ranking_session = RankingSession(
+        artist_id="artist-1", album_ids=["album-1", "album-2", "album-3"]
+    )
+
+    db_session.add(ranking_session)
+    await db_session.flush()
+
+    ranking_choice_one = RankingChoice(
+        session_id=ranking_session.id,
+        album_a="album-2",
+        album_b="album-1",
+        winner="album-2",
+    )
+
+    ranking_choice_two = RankingChoice(
+        session_id=ranking_session.id,
+        album_a="album-3",
+        album_b="album-1",
+        winner="album-1",
+    )
+
+    db_session.add_all([ranking_choice_one, ranking_choice_two])
+    await db_session.commit()
+
+    session_id = ranking_session.id
+    payload = {"album_a": "album-3", "album_b": "album-2", "winner": "album-2"}
+
+    async with make_client() as client:
+        response = await client.post(f"/rankings/{session_id}/choices", json=payload)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "unnecessary album comparison for completed ranking"
+
+    result = await db_session.execute(
+        select(RankingChoice).where(RankingChoice.session_id == session_id)
+    )
+
+    saved_choices = result.scalars().all()
+
+    assert len(saved_choices) == 2
+    assert {choice.id for choice in saved_choices} == {
+        ranking_choice_one.id,
+        ranking_choice_two.id,
+    }

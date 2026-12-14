@@ -121,6 +121,10 @@ async def post_choices(
         )
 
     progress = await get_ranking_progress(db_session, session_id)
+    if progress[0] == "done":
+        raise HTTPException(
+            status_code=409, detail="unnecessary album comparison for completed ranking"
+        )
     if {progress[1], progress[2]} != {request.album_a, request.album_b}:
         raise HTTPException(status_code=409, detail="unexpected next album comparison")
 

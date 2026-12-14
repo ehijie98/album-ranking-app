@@ -501,7 +501,9 @@ async def test_post_choices_handles_unexpected_comparison(override_db, db_sessio
 
 
 @pytest.mark.asyncio
-async def test_post_choices_handles_extra_comparison_for_completed_ranking(override_db, db_session):
+async def test_post_choices_handles_extra_comparison_for_completed_ranking(
+    override_db, db_session
+):
     ranking_session = RankingSession(
         artist_id="artist-1", album_ids=["album-1", "album-2", "album-3"]
     )
@@ -533,7 +535,10 @@ async def test_post_choices_handles_extra_comparison_for_completed_ranking(overr
         response = await client.post(f"/rankings/{session_id}/choices", json=payload)
 
     assert response.status_code == 409
-    assert response.json()["detail"] == "unnecessary album comparison for completed ranking"
+    assert (
+        response.json()["detail"]
+        == "unnecessary album comparison for completed ranking"
+    )
 
     result = await db_session.execute(
         select(RankingChoice).where(RankingChoice.session_id == session_id)

@@ -15,7 +15,12 @@ from schemas import (
 )
 from uuid import UUID
 from ranking import next_step
-from repositories import create_ranking_session, get_ranking_choices, build_choice_log
+from repositories import (
+    create_ranking_session,
+    get_ranking_choices,
+    build_choice_log,
+    insert_ranking_choice,
+)
 from services import get_ranking_progress
 
 import musicbrainz
@@ -134,14 +139,7 @@ async def post_choices(
     if {progress[1], progress[2]} != {request.album_a, request.album_b}:
         raise HTTPException(status_code=409, detail="unexpected next album comparison")
 
-    ranking_choice = RankingChoice(
-        session_id=session_id,
-        album_a=request.album_a,
-        album_b=request.album_b,
-        winner=request.winner,
+    result = await insert_ranking_choice(
+        db_session, session_id, request.album_a, request.album_b, request.winner
     )
-
-    db_session.add(ranking_choice)
-    await db_session.commit()
-
-    return request
+    return result

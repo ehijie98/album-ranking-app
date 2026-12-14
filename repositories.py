@@ -4,7 +4,7 @@ from typing import Literal
 from uuid import UUID
 from models import RankingChoice, RankingSession
 from ranking import next_step
-from schemas import CreateRankingRequest
+from schemas import CreateRankingRequest, Choice
 
 
 async def get_ranking_choices(
@@ -32,3 +32,19 @@ async def create_ranking_session(
     await db_session.commit()
 
     return ranking_session
+
+
+async def insert_ranking_choice(
+    db_session: AsyncSession, session_id: UUID, album_a: str, album_b: str, winner: str
+) -> RankingChoice:
+    ranking_choice = RankingChoice(
+        session_id=session_id,
+        album_a=album_a,
+        album_b=album_b,
+        winner=winner,
+    )
+
+    db_session.add(ranking_choice)
+    await db_session.commit()
+
+    return ranking_choice

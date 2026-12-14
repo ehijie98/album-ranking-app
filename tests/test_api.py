@@ -200,7 +200,7 @@ async def test_ranking_endpoint_rejects_duplicate_recorded_comparison_with_same_
     async with make_client() as client:
         response = await client.post("/ranking/next", json=payload)
 
-    assert response.status_code == 400
+    assert response.status_code == 422
     assert response.json()["detail"] == "duplicate recorded comparisons"
 
 
@@ -217,7 +217,7 @@ async def test_ranking_endpoint_rejects_reversed_duplicate_recorded_comparison_w
     async with make_client() as client:
         response = await client.post("/ranking/next", json=payload)
 
-    assert response.status_code == 400
+    assert response.status_code == 422
     assert response.json()["detail"] == "duplicate recorded comparisons"
 
 
@@ -234,7 +234,7 @@ async def test_ranking_endpoint_rejects_duplicate_recorded_comparison_with_diffe
     async with make_client() as client:
         response = await client.post("/ranking/next", json=payload)
 
-    assert response.status_code == 400
+    assert response.status_code == 422
     assert response.json()["detail"] == "duplicate recorded comparisons"
 
 

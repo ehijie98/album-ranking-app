@@ -109,7 +109,7 @@ async def create_ranking(
 async def get_ranking(session_id: UUID, db_session: AsyncSession = Depends(get_db)):
     try:
         progress = await get_ranking_progress(db_session, session_id)
-    except ValueError as exc:
+    except RankingSessionNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     if progress[0] == "compare":
         return {"status": "compare", "album_a": progress[1], "album_b": progress[2]}

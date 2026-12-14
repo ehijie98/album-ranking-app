@@ -7,12 +7,32 @@ from ranking import next_step
 from schemas import Choice
 
 
+class RankingSessionNotFoundError(Exception):
+    pass
+
+
+class InvalidWinnerError(Exception):
+    pass
+
+
+class DuplicateComparisonError(Exception):
+    pass
+
+
+class RankingCompletedError(Exception):
+    pass
+
+
+class UnexpectedComparisonError(Exception):
+    pass
+
+
 async def get_ranking_progress(
     db_session: AsyncSession, session_id: UUID
 ) -> tuple[Literal["compare"], str, str] | tuple[Literal["done"], list[str]]:
     ranking_session = await db_session.get(RankingSession, session_id)
     if ranking_session is None:
-        raise ValueError("ranking session not found")
+        raise RankingSessionNotFoundError("ranking session not found")
 
     ranking_choices = await get_ranking_choices(db_session, session_id)
     choice_log = build_choice_log(ranking_choices)
@@ -41,26 +61,6 @@ async def request_validation(
 
     if {progress[1], progress[2]} != {request.album_a, request.album_b}:
         raise HTTPException(status_code=409, detail="unexpected next album comparison")
-
-
-class RankingSessionNotFoundError(Exception):
-    pass
-
-
-class InvalidWinnerError(Exception):
-    pass
-
-
-class DuplicateComparisonError(Exception):
-    pass
-
-
-class RankingCompletedError(Exception):
-    pass
-
-
-class UnexpectedComparisonError(Exception):
-    pass
 
 
 async def record_ranking_choice(

@@ -155,7 +155,7 @@ async def test_ranking_endpoint_rejects_winner_not_in_compared_pair():
     async with make_client() as client:
         response = await client.post("/ranking/next", json=payload)
 
-    assert response.status_code == 400
+    assert response.status_code == 422
     assert response.json()["detail"] == "winner must be one of the compared albums"
 
 
@@ -183,7 +183,7 @@ async def test_ranking_endpoint_rejects_invalid_winner_in_unused_comparison():
     async with make_client() as client:
         response = await client.post("/ranking/next", json=payload)
 
-    assert response.status_code == 400
+    assert response.status_code == 422
     assert response.json()["detail"] == "winner must be one of the compared albums"
 
 

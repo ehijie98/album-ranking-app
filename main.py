@@ -78,7 +78,7 @@ async def post_ranking_comparison(
         choices[pair] = choice.winner
         if choice.winner not in pair:
             raise HTTPException(
-                status_code=400, detail="winner must be one of the compared albums"
+                status_code=422, detail="winner must be one of the compared albums"
             )
 
     try:

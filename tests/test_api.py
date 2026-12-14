@@ -589,3 +589,36 @@ async def test_post_choices_handles_duplicate_comparison(override_db, db_session
 
     assert len(saved_choices) == 1
     assert saved_choices[0].id == ranking_choice.id
+
+
+@pytest.mark.asyncio
+async def test_post_choices_handles_reversed_order_comparisons(override_db, db_session):
+    ranking_session = RankingSession(
+        artist_id="artist-1", album_ids=["album-1", "album-2", "album-3"]
+    )
+
+    db_session.add(ranking_session)
+    await db_session.commit()
+
+    session_id = ranking_session.id
+
+    payload = {"album_a": "album-1", "album_b": "album-2", "winner": "album-2"}
+
+    async with make_client() as client:
+        response = await client.post(f"/rankings/{session_id}/choices", json=payload)
+
+    assert response.status_code == 201
+    assert response.json() == payload
+
+    result = await db_session.execute(
+        select(RankingChoice).where(RankingChoice.session_id == session_id)
+    )
+
+    saved_choices = result.scalars().all()
+    assert len(saved_choices) == 1
+    saved_choice = saved_choices[0]
+
+    assert saved_choice.album_a == payload["album_a"]
+    assert saved_choice.album_b == payload["album_b"]
+    assert saved_choice.winner == payload["winner"]
+    assert saved_choice.session_id == session_id

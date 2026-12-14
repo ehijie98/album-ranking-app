@@ -130,7 +130,7 @@ async def post_choices(
         raise HTTPException(
             status_code=409, detail="unnecessary album comparison for completed ranking"
         )
-        
+
     if {progress[1], progress[2]} != {request.album_a, request.album_b}:
         raise HTTPException(status_code=409, detail="unexpected next album comparison")
 

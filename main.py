@@ -91,10 +91,15 @@ async def post_ranking_comparison(
 async def create_ranking(
     request: CreateRankingRequest, db_session: AsyncSession = Depends(get_db)
 ):
+    if not request.artist_id.strip():
+        raise HTTPException(status_code=422, detail="artist_id must not be empty")
+
     if not request.album_ids:
         raise HTTPException(status_code=422, detail="album_ids must not be empty")
+
     if len(request.album_ids) != len(set(request.album_ids)):
         raise HTTPException(status_code=422, detail="album_ids must be unique")
+
     ranking_session = await create_ranking_session(
         request.artist_id, request.album_ids, db_session
     )

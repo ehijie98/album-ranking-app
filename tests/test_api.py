@@ -325,9 +325,7 @@ async def test_create_ranking_rejects_duplicate_album_ids(override_db, db_sessio
     assert response.status_code == 422
     assert response.json()["detail"] == "album_ids must be unique"
 
-    result = await db_session.execute(
-    select(RankingSession)
-    )
+    result = await db_session.execute(select(RankingSession))
     assert result.scalars().all() == []
 
 
@@ -341,15 +339,15 @@ async def test_create_ranking_rejects_empty_album_ids(override_db, db_session):
     assert response.status_code == 422
     assert response.json()["detail"] == "album_ids must not be empty"
 
-    result = await db_session.execute(
-    select(RankingSession)
-    )
+    result = await db_session.execute(select(RankingSession))
     assert result.scalars().all() == []
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("artist_id", ["", "   "])
-async def test_create_ranking_rejects_empty_artist_id(override_db, db_session, artist_id):
+async def test_create_ranking_rejects_empty_artist_id(
+    override_db, db_session, artist_id
+):
     payload = {"artist_id": artist_id, "album_ids": ["album-1", "album-2", "album-3"]}
 
     async with make_client() as client:
@@ -358,9 +356,7 @@ async def test_create_ranking_rejects_empty_artist_id(override_db, db_session, a
     assert response.status_code == 422
     assert response.json()["detail"] == "artist_id must not be empty"
 
-    result = await db_session.execute(
-    select(RankingSession)
-    )
+    result = await db_session.execute(select(RankingSession))
     assert result.scalars().all() == []
 
 

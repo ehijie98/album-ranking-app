@@ -120,15 +120,17 @@ async def post_choices(
             detail="winner must be one of the compared albums",
         )
 
+    ranking_choices = await get_ranking_choices(db_session, session_id)
+    choice_log = build_choice_log(ranking_choices)
+    if frozenset((request.album_a, request.album_b)) in choice_log:
+        raise HTTPException(status_code=409, detail="duplicate album comparison")
+
     progress = await get_ranking_progress(db_session, session_id)
     if progress[0] == "done":
         raise HTTPException(
             status_code=409, detail="unnecessary album comparison for completed ranking"
         )
-    ranking_choices = await get_ranking_choices(db_session, session_id)
-    choice_log = build_choice_log(ranking_choices)
-    if frozenset((request.album_a, request.album_b)) in choice_log:
-        raise HTTPException(status_code=409, detail="duplicate album comparison")
+        
     if {progress[1], progress[2]} != {request.album_a, request.album_b}:
         raise HTTPException(status_code=409, detail="unexpected next album comparison")
 

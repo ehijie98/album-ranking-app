@@ -169,7 +169,7 @@ async def test_ranking_endpoint_rejects_duplicate_album_ids():
     async with make_client() as client:
         response = await client.post("/ranking/next", json=payload)
 
-    assert response.status_code == 400
+    assert response.status_code == 422
     assert response.json()["detail"] == "album_ids must be unique"
 
 

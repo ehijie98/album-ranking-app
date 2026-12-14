@@ -348,8 +348,9 @@ async def test_create_ranking_rejects_empty_album_ids(override_db, db_session):
 
 
 @pytest.mark.asyncio
-async def test_create_ranking_rejects_empty_artist_id(override_db, db_session):
-    payload = {"artist_id": "", "album_ids": ["album-1", "album-2", "album-3"]}
+@pytest.mark.parametrize("artist_id", ["", "   "])
+async def test_create_ranking_rejects_empty_artist_id(override_db, db_session, artist_id):
+    payload = {"artist_id": artist_id, "album_ids": ["album-1", "album-2", "album-3"]}
 
     async with make_client() as client:
         response = await client.post("/rankings", json=payload)

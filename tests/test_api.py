@@ -327,6 +327,17 @@ async def test_create_ranking_rejects_duplicate_album_ids(override_db, db_sessio
 
 
 @pytest.mark.asyncio
+async def test_create_ranking_rejects_empty_album_ids(override_db, db_session):
+    payload = {"artist_id": "artist-1", "album_ids": []}
+
+    async with make_client() as client:
+        response = await client.post("/rankings", json=payload)
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "album_ids must not be empty"
+
+
+@pytest.mark.asyncio
 async def test_get_ranking_progress_with_api(override_db, db_session):
     ranking_session = RankingSession(
         artist_id="artist-1", album_ids=["album-1", "album-2", "album-3"]

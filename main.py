@@ -2,7 +2,6 @@ from fastapi import FastAPI, HTTPException, Depends
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 from database import get_db
-from models import RankingSession, RankingChoice
 from schemas import (
     Choice,
     RankingRequest,
@@ -15,17 +14,28 @@ from schemas import (
 )
 from uuid import UUID
 from ranking import next_step
-from repositories import (
-    create_ranking_session,
-    get_ranking_choices,
-    build_choice_log,
-    insert_ranking_choice,
+from repositories import create_ranking_session
+from services import (
+    get_ranking_progress,
+    record_ranking_choice,
+    RankingSessionNotFoundError,
+    InvalidWinnerError,
+    DuplicateComparisonError,
+    RankingCompletedError,
+    UnexpectedComparisonError,
 )
-from services import get_ranking_progress
 
 import musicbrainz
 
 app = FastAPI()
+
+CHOICE_ERROR_STATUS_CODES = {
+    RankingSessionNotFoundError: 404,
+    InvalidWinnerError: 422,
+    DuplicateComparisonError: 409,
+    RankingCompletedError: 409,
+    UnexpectedComparisonError: 409,
+}
 
 
 @app.get("/health")
@@ -111,35 +121,23 @@ async def post_choices(
     request: Choice, session_id: UUID, db_session: AsyncSession = Depends(get_db)
 ):
 
-    ranking_session = await db_session.get(RankingSession, session_id)
-
-    if ranking_session is None:
-        raise HTTPException(
-            status_code=404,
-            detail="ranking session not found",
+    try:
+        saved_choice = await record_ranking_choice(
+            db_session, session_id, request.album_a, request.album_b, request.winner
         )
-
-    if request.winner not in (request.album_a, request.album_b):
+    except (
+        RankingSessionNotFoundError,
+        InvalidWinnerError,
+        DuplicateComparisonError,
+        RankingCompletedError,
+        UnexpectedComparisonError,
+    ) as exc:
         raise HTTPException(
-            status_code=422,
-            detail="winner must be one of the compared albums",
-        )
+            status_code=CHOICE_ERROR_STATUS_CODES[type(exc)], detail=str(exc)
+        ) from exc
 
-    ranking_choices = await get_ranking_choices(db_session, session_id)
-    choice_log = build_choice_log(ranking_choices)
-    if frozenset((request.album_a, request.album_b)) in choice_log:
-        raise HTTPException(status_code=409, detail="duplicate album comparison")
-
-    progress = await get_ranking_progress(db_session, session_id)
-    if progress[0] == "done":
-        raise HTTPException(
-            status_code=409, detail="unnecessary album comparison for completed ranking"
-        )
-
-    if {progress[1], progress[2]} != {request.album_a, request.album_b}:
-        raise HTTPException(status_code=409, detail="unexpected next album comparison")
-
-    result = await insert_ranking_choice(
-        db_session, session_id, request.album_a, request.album_b, request.winner
-    )
-    return result
+    return {
+        "album_a": request.album_a,
+        "album_b": request.album_b,
+        "winner": request.winner,
+    }

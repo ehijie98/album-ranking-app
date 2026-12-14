@@ -4,7 +4,6 @@ from typing import Literal
 from uuid import UUID
 from models import RankingChoice, RankingSession
 from ranking import next_step
-from schemas import CreateRankingRequest, Choice
 
 
 async def get_ranking_choices(

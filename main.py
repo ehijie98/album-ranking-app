@@ -133,7 +133,7 @@ async def post_choices(
 ):
 
     try:
-        saved_choice = await record_ranking_choice(
+        await record_ranking_choice(
             db_session, session_id, request.album_a, request.album_b, request.winner
         )
     except (

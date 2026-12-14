@@ -66,7 +66,7 @@ async def test_artist_album_search_returns_valid_albums(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_ranking_endpoint_requests_first_comparison():
+async def test_stateless_ranking_endpoint_requests_first_comparison():
 
     payload = {"album_ids": ["album-1", "album-2"], "choices": []}
 
@@ -82,7 +82,7 @@ async def test_ranking_endpoint_requests_first_comparison():
 
 
 @pytest.mark.asyncio
-async def test_ranking_endpoint_returns_completed_two_album_ranking():
+async def test_stateless_ranking_endpoint_returns_completed_two_album_ranking():
 
     payload = {
         "album_ids": ["album-1", "album-2"],
@@ -97,7 +97,7 @@ async def test_ranking_endpoint_returns_completed_two_album_ranking():
 
 
 @pytest.mark.asyncio
-async def test_ranking_endpoint_returns_completed_three_album_ranking():
+async def test_stateless_ranking_endpoint_returns_completed_three_album_ranking():
 
     payload = {
         "album_ids": ["album-1", "album-2", "album-3"],
@@ -119,7 +119,7 @@ async def test_ranking_endpoint_returns_completed_three_album_ranking():
 
 
 @pytest.mark.asyncio
-async def test_ranking_endpoint_rejects_choice_with_missing_winner():
+async def test_stateless_ranking_endpoint_rejects_choice_with_missing_winner():
     payload = {
         "album_ids": ["album-1", "album-2"],
         "choices": [{"album_a": "album-1", "album_b": "album-2"}],
@@ -132,7 +132,7 @@ async def test_ranking_endpoint_rejects_choice_with_missing_winner():
 
 
 @pytest.mark.asyncio
-async def test_ranking_endpoint_rejects_choice_with_missing_album_b():
+async def test_stateless_ranking_endpoint_rejects_choice_with_missing_album_b():
     payload = {
         "album_ids": ["album-1", "album-2"],
         "choices": [{"album_a": "album-1", "winner": "album-1"}],
@@ -146,7 +146,7 @@ async def test_ranking_endpoint_rejects_choice_with_missing_album_b():
 
 
 @pytest.mark.asyncio
-async def test_ranking_endpoint_rejects_winner_not_in_compared_pair():
+async def test_stateless_ranking_endpoint_rejects_winner_not_in_compared_pair():
     payload = {
         "album_ids": ["album-1", "album-2", "album-3"],
         "choices": [{"album_a": "album-1", "album_b": "album-2", "winner": "album-3"}],
@@ -160,7 +160,7 @@ async def test_ranking_endpoint_rejects_winner_not_in_compared_pair():
 
 
 @pytest.mark.asyncio
-async def test_ranking_endpoint_rejects_duplicate_album_ids():
+async def test_stateless_ranking_endpoint_rejects_duplicate_album_ids():
     payload = {
         "album_ids": ["album-1", "album-2", "album-2"],
         "choices": [],
@@ -174,7 +174,21 @@ async def test_ranking_endpoint_rejects_duplicate_album_ids():
 
 
 @pytest.mark.asyncio
-async def test_ranking_endpoint_rejects_invalid_winner_in_unused_comparison():
+async def test_stateless_ranking_endpoint_rejects_empty_album_ids():
+    payload = {
+        "album_ids": [],
+        "choices": [],
+    }
+
+    async with make_client() as client:
+        response = await client.post("/ranking/next", json=payload)
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "album_ids must not be empty"
+
+
+@pytest.mark.asyncio
+async def test_stateless_ranking_endpoint_rejects_invalid_winner_in_unused_comparison():
     payload = {
         "album_ids": ["album-1", "album-2", "album-3"],
         "choices": [{"album_a": "album-1", "album_b": "album-3", "winner": "album-2"}],
@@ -188,7 +202,7 @@ async def test_ranking_endpoint_rejects_invalid_winner_in_unused_comparison():
 
 
 @pytest.mark.asyncio
-async def test_ranking_endpoint_rejects_duplicate_recorded_comparison_with_same_winner():
+async def test_stateless_ranking_endpoint_rejects_duplicate_recorded_comparison_with_same_winner():
     payload = {
         "album_ids": ["album-1", "album-2", "album-3"],
         "choices": [
@@ -205,7 +219,7 @@ async def test_ranking_endpoint_rejects_duplicate_recorded_comparison_with_same_
 
 
 @pytest.mark.asyncio
-async def test_ranking_endpoint_rejects_reversed_duplicate_recorded_comparison_with_same_winner():
+async def test_stateless_ranking_endpoint_rejects_reversed_duplicate_recorded_comparison_with_same_winner():
     payload = {
         "album_ids": ["album-1", "album-2", "album-3"],
         "choices": [
@@ -222,7 +236,7 @@ async def test_ranking_endpoint_rejects_reversed_duplicate_recorded_comparison_w
 
 
 @pytest.mark.asyncio
-async def test_ranking_endpoint_rejects_duplicate_recorded_comparison_with_different_winner():
+async def test_stateless_ranking_endpoint_rejects_duplicate_recorded_comparison_with_different_winner():
     payload = {
         "album_ids": ["album-1", "album-2", "album-3"],
         "choices": [
@@ -239,7 +253,7 @@ async def test_ranking_endpoint_rejects_duplicate_recorded_comparison_with_diffe
 
 
 @pytest.mark.asyncio
-async def test_ranking_endpoint_declares_response_models():
+async def test_stateless_ranking_endpoint_declares_response_models():
     async with make_client() as client:
         response = await client.get("/openapi.json")
 

@@ -585,7 +585,7 @@ async def test_post_choices_handles_duplicate_comparison(override_db, db_session
         select(RankingChoice).where(RankingChoice.session_id == session_id)
     )
 
-    saved_choice = result.scalars().all()
+    saved_choices = result.scalars().all()
 
     assert len(saved_choices) == 1
-    assert saved_choice.id == ranking_choice.id
+    assert saved_choices[0].id == ranking_choice.id

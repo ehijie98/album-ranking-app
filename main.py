@@ -93,12 +93,12 @@ async def create_ranking(
 )
 async def get_ranking(session_id: UUID, db_session: AsyncSession = Depends(get_db)):
     try:
-        result = await get_ranking_progress(db_session, session_id)
+        progress = await get_ranking_progress(db_session, session_id)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
-    if result[0] == "compare":
-        return {"status": "compare", "album_a": result[1], "album_b": result[2]}
-    return {"status": "done", "ranking": result[1]}
+    if progress[0] == "compare":
+        return {"status": "compare", "album_a": progress[1], "album_b": progress[2]}
+    return {"status": "done", "ranking": progress[1]}
 
 
 @app.post("/rankings/{session_id}/choices", status_code=201, response_model=Choice)
@@ -119,6 +119,10 @@ async def post_choices(
             status_code=422,
             detail="winner must be one of the compared albums",
         )
+
+    progress = await get_ranking_progress(db_session, session_id)
+    if {progress[1], progress[2]} != {request.album_a, request.album_b}:
+        raise HTTPException(status_code=409, detail="unexpected next album comparison")
 
     ranking_choice = RankingChoice(
         session_id=session_id,

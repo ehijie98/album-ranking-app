@@ -91,6 +91,8 @@ async def post_ranking_comparison(
 async def create_ranking(
     request: CreateRankingRequest, db_session: AsyncSession = Depends(get_db)
 ):
+    if len(request.album_ids) != len(set(request.album_ids)):
+        raise HTTPException(status_code=422, detail="album_ids must be unique")
     ranking_session = await create_ranking_session(
         request.artist_id, request.album_ids, db_session
     )

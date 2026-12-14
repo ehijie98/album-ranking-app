@@ -70,10 +70,7 @@ async def post_ranking_comparison(
     album_ids = request.album_ids
     choices = {}
     if not album_ids:
-        raise HTTPException(
-            status_code=422,
-            detail="album_ids must not be empty"
-        )
+        raise HTTPException(status_code=422, detail="album_ids must not be empty")
     for choice in request.choices:
         pair = frozenset((choice.album_a, choice.album_b))
         if pair in choices:

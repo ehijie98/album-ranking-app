@@ -3,7 +3,7 @@ from uuid import uuid4
 from sqlalchemy import select
 from models import RankingSession, RankingChoice
 from repositories import get_ranking_choices, build_choice_log
-from services import get_ranking_progress
+from services import get_ranking_progress, RankingSessionNotFoundError
 
 
 @pytest.mark.asyncio
@@ -249,5 +249,5 @@ async def test_ranking_completes_after_all_necessary_comparisons(db_session):
 async def test_get_ranking_progress_rejects_nonexistent_session(db_session):
     nonexistent_session_id = uuid4()
 
-    with pytest.raises(ValueError, match="ranking session not found"):
+    with pytest.raises(RankingSessionNotFoundError, match="ranking session not found"):
         await get_ranking_progress(db_session, nonexistent_session_id)

@@ -2,7 +2,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from models import RankingSession, RankingChoice
 from typing import Literal
 from uuid import UUID
-from repositories import get_ranking_choices, build_choice_log, insert_ranking_choice
+from repositories import (
+    get_ranking_choices,
+    build_choice_log,
+    insert_ranking_choice,
+    create_ranking_session,
+)
 from ranking import next_step
 from schemas import Choice
 
@@ -27,6 +32,18 @@ class UnexpectedComparisonError(Exception):
     pass
 
 
+class EmptyArtistIdError(Exception):
+    pass
+
+
+class EmptyAlbumIdsError(Exception):
+    pass
+
+
+class DuplicateAlbumIdError(Exception):
+    pass
+
+
 async def get_ranking_progress(
     db_session: AsyncSession, session_id: UUID
 ) -> tuple[Literal["compare"], str, str] | tuple[Literal["done"], list[str]]:
@@ -37,6 +54,23 @@ async def get_ranking_progress(
     ranking_choices = await get_ranking_choices(db_session, session_id)
     choice_log = build_choice_log(ranking_choices)
     return next_step(ranking_session.album_ids, choice_log)
+
+
+async def create_ranking(
+    artist_id: str, album_ids: list[str], db_session: AsyncSession
+) -> RankingSession:
+    if not artist_id.strip():
+        raise EmptyArtistIdError("artist_id must not be empty")
+
+    if not album_ids:
+        raise EmptyAlbumIdsError("album_ids must not be empty")
+
+    if len(album_ids) != len(set(album_ids)):
+        raise DuplicateAlbumIdError("album_ids must be unique")
+
+    ranking_session = await create_ranking_session(artist_id, album_ids, db_session)
+
+    return ranking_session
 
 
 async def record_ranking_choice(

@@ -14,27 +14,33 @@ from schemas import (
 )
 from uuid import UUID
 from ranking import next_step
-from repositories import create_ranking_session
 from services import (
     get_ranking_progress,
     record_ranking_choice,
+    create_ranking,
     RankingSessionNotFoundError,
     InvalidWinnerError,
     DuplicateComparisonError,
     RankingCompletedError,
     UnexpectedComparisonError,
+    EmptyArtistIdError,
+    EmptyAlbumIdsError,
+    DuplicateAlbumIdError,
 )
 
 import musicbrainz
 
 app = FastAPI()
 
-CHOICE_ERROR_STATUS_CODES = {
+ERROR_STATUS_CODES = {
     RankingSessionNotFoundError: 404,
     InvalidWinnerError: 422,
     DuplicateComparisonError: 409,
     RankingCompletedError: 409,
     UnexpectedComparisonError: 409,
+    EmptyArtistIdError: 422,
+    EmptyAlbumIdsError: 422,
+    DuplicateAlbumIdError: 422,
 }
 
 
@@ -88,26 +94,22 @@ async def post_ranking_comparison(
 
 
 @app.post("/rankings", status_code=201, response_model=RankingSessionResponse)
-async def create_ranking(
+async def create_new_ranking(
     request: CreateRankingRequest, db_session: AsyncSession = Depends(get_db)
 ):
-    if not request.artist_id.strip():
-        raise HTTPException(status_code=422, detail="artist_id must not be empty")
-
-    if not request.album_ids:
-        raise HTTPException(status_code=422, detail="album_ids must not be empty")
-
-    if len(request.album_ids) != len(set(request.album_ids)):
-        raise HTTPException(status_code=422, detail="album_ids must be unique")
-
-    ranking_session = await create_ranking_session(
-        request.artist_id, request.album_ids, db_session
-    )
+    try:
+        new_ranking_session = await create_ranking(
+            request.artist_id, request.album_ids, db_session
+        )
+    except (EmptyArtistIdError, EmptyAlbumIdsError, DuplicateAlbumIdError) as exc:
+        raise HTTPException(
+            status_code=ERROR_STATUS_CODES[type(exc)], detail=str(exc)
+        ) from exc
 
     return {
-        "id": ranking_session.id,
-        "artist_id": ranking_session.artist_id,
-        "album_ids": ranking_session.album_ids,
+        "id": new_ranking_session.id,
+        "artist_id": new_ranking_session.artist_id,
+        "album_ids": new_ranking_session.album_ids,
     }
 
 
@@ -142,7 +144,7 @@ async def post_choices(
         UnexpectedComparisonError,
     ) as exc:
         raise HTTPException(
-            status_code=CHOICE_ERROR_STATUS_CODES[type(exc)], detail=str(exc)
+            status_code=ERROR_STATUS_CODES[type(exc)], detail=str(exc)
         ) from exc
 
     return {

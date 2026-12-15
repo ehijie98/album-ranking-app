@@ -739,3 +739,19 @@ async def test_cors_allows_react_frontend_preflight():
     assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
     assert "POST" in response.headers["access-control-allow-methods"]
     assert "content-type" in response.headers["access-control-allow-headers"].lower()
+
+
+@pytest.mark.asyncio
+async def test_cors_rejects_disallowed_origin():
+    async with make_client() as client:
+        response = await client.options(
+            "/rankings",
+            headers={
+                "Origin": "http://localhost:3000",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+
+    assert response.status_code == 400
+    assert "access-control-allow-origin" not in response.headers

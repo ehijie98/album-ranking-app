@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, Depends
+from fastapi.middleware.cors import CORSMiddleware
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 from database import get_db
@@ -31,6 +32,14 @@ from services import (
 import musicbrainz
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 
 ERROR_STATUS_CODES = {
     RankingSessionNotFoundError: 404,

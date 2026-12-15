@@ -721,3 +721,54 @@ async def test_post_choices_handles_reversed_duplicate_comparison(
 
     assert len(saved_choices) == 1
     assert saved_choices[0].id == ranking_choice.id
+
+
+@pytest.mark.asyncio
+async def test_cors_allows_react_frontend_preflight():
+    async with make_client() as client:
+        response = await client.options(
+            "/rankings",
+            headers={
+                "Origin": "http://localhost:5173",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+    assert "POST" in response.headers["access-control-allow-methods"]
+    assert "content-type" in response.headers["access-control-allow-headers"].lower()
+
+
+@pytest.mark.asyncio
+async def test_cors_rejects_disallowed_origin():
+    async with make_client() as client:
+        response = await client.options(
+            "/rankings",
+            headers={
+                "Origin": "http://localhost:3000",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+
+    assert response.status_code == 400
+    assert "access-control-allow-origin" not in response.headers
+
+
+@pytest.mark.asyncio
+async def test_get_request_receives_correct_headers():
+    async with make_client() as client:
+        response = await client.get(
+            "/health",
+            headers={
+                "Origin": "http://localhost:5173",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+
+    assert response.json() == {"status": "ok"}
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"

@@ -1,9 +1,13 @@
+import os
+from dotenv import load_dotenv
 from sqlalchemy.ext.asyncio import (
     create_async_engine,
     async_sessionmaker,
 )
 
-DATABASE_URL = "postgresql+asyncpg:///album_ranking_dev"
+load_dotenv()
+
+DATABASE_URL = os.environ["DATABASE_URL"]
 
 engine = create_async_engine(DATABASE_URL)
 

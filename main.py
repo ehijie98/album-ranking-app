@@ -163,4 +163,3 @@ async def post_choices(
         "album_b": request.album_b,
         "winner": request.winner,
     }
-
